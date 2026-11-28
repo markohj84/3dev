@@ -37,7 +37,7 @@ El "3" sigue significando Brand · Product · AI. Lo que cambia es el orden en q
 - Nombre 3dev y significado Brand · Product · AI: **se conservan**.
 - Arquetipos Magician + Sage: **se conservan**; en la conversación comercial con PyMEs lidera Sage (claridad, explicar sin abrumar).
 - Mercado: **Puebla y Cholula primero**, México después, LATAM remoto cuando llegue.
-- Oferta activa: **3dev Web + 3dev AI**. Estudio integrado: reactivo.
+- Oferta activa: **3dev Web + 3dev AI**. Estudio integrado: también activo desde v2.2, sin precio publicado ([ADR-0007](../decisions/0007-estudio-integrado-activo-sin-precio.md)).
 - Precios: los de [oferta.json](oferta.json), revisión obligatoria tras 3 y tras 10 clientes con costos reales.
 
 ---
@@ -101,9 +101,9 @@ WhatsApp tiene costo de Meta por mensaje (desde el 1 de octubre de 2026, tambié
 
 **Lanzamiento de Oferta 1 (lo comunica el equipo, nunca Quetzal; ver regla 3):** para los primeros 5 negocios y hasta el 31 de diciembre de 2026, Local a $4,900 y Local + WhatsApp a $6,900 de implementación, sin mensualidad de 3dev los primeros 6 meses y, desde el mes 7, $299 y $599 al mes respectivamente, congelados. Meta se cobra aparte también durante el lanzamiento. Ver [ADR-0005](../decisions/0005-oferta-1-quetzal-local.md).
 
-### Línea 3 · Estudio integrado (reactiva)
+### Línea 3 · Estudio integrado (activa, sin precio publicado)
 
-Proyecto integrado Brand · Product · AI desde **USD 50,000**, 8 a 16 semanas. Proyectos de una sola capa (sólo marca, sólo producto, sólo IA): caso por caso. No se ofrece por iniciativa propia; se responde con el dato verificado cuando el prospecto lo pide o describe algo que claramente lo requiere.
+Proyecto integrado Brand · Product · AI, 8 a 16 semanas, **sin precio publicado**: el alcance y el precio se definen en la primera conversación con el equipo. Proyectos de una sola capa (sólo marca, sólo producto, sólo IA): caso por caso. Es uno de los botones de apertura de Quetzal; nadie lo mete por iniciativa propia en una respuesta sobre sitios o IA. Ver [ADR-0007](../decisions/0007-estudio-integrado-activo-sin-precio.md).
 
 ### Reglas de la escalera
 
