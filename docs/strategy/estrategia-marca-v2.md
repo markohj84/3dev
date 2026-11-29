@@ -13,7 +13,7 @@ Fuente de verdad estratégica de 3dev. Los precios y nombres de la oferta viven 
 | Cliente objetivo | Startups seed/serie A y empresas medianas; tickets desde USD 50,000 | **PyMEs locales primero** (Puebla, Cholula, México); P1/P2 se conservan como horizonte |
 | Cliente pequeño | Se rechaza explícitamente | Se atiende con **ofertas productizadas de alcance cerrado** |
 | Desarrollo web | "No hacemos sitios brochure ni landing pages sueltas" | **Línea activa: 3dev Web** — tres paquetes con precio público |
-| IA | Integración a la medida dentro de proyectos grandes | **Línea activa: 3dev AI · Quetzal** — Oferta 0, 1 y 2 |
+| IA | Integración a la medida dentro de proyectos grandes | **Línea activa: 3dev AI · Quetzal** — asistentes de IA, incluidos en los paquetes web y también sueltos (v3.0) |
 | Estudio integrado | Oferta pública por defecto | **Oferta reactiva**: real, con precio, pero no se empuja |
 | Frase de hero | "La mayoría de las agencias siguen construyendo sitios…" | Se retira: contradice vender sitios y es comparativa |
 | Identidad visual, nombre, arquetipos, tono | — | **Se conservan** |
@@ -80,9 +80,11 @@ Precios en MXN salvo indicación. Fuente: [oferta.json](oferta.json).
 
 | Paquete | Precio | Qué es | Entrega |
 | --- | --- | --- | --- |
-| **Web Esencial** | $4,900 | Sitio de una sola sección; galería de hasta 5 fotos; 5 cuentas de correo | 5 días hábiles |
-| **Web Completa** | $8,900 | Hasta 10 secciones o páginas; galería de hasta 10 fotos; 10 cuentas de correo | 10 días hábiles |
-| **Tienda en línea** | $12,900 | Hasta 10 secciones con catálogo de productos; hospedaje especializado; correos ilimitados | 10 días hábiles |
+| **Web Esencial** (Oferta 1) | $4,900 | Sitio de una sola sección; galería de hasta 5 fotos; 5 cuentas de correo. **Incluye el Asistente web** (hasta 1,000 conversaciones/mes) | 5 días hábiles |
+| **Web Completa** (Oferta 2) | $8,900 | Hasta 10 secciones o páginas; galería de hasta 10 fotos; 10 cuentas de correo. **Incluye Asistente web + WhatsApp** (hasta 2,000 conversaciones/mes) | 10 días hábiles |
+| **Tienda en línea** (fuera de la escalera) | $12,900 | Hasta 10 secciones con catálogo de productos; hospedaje especializado; correos ilimitados. **Incluye Asistente web + WhatsApp** (hasta 3,000 conversaciones/mes) | 10 días hábiles |
+
+**El asistente de IA va incluido en cada paquete web, sin mensualidad.** El excedente de conversaciones se cobra en bloques de 500 por $99; el canal de WhatsApp incluido trae el costo de Meta por mensaje, aparte y a costo.
 
 Todos incluyen: hospedaje y dominio .com / .com.mx **el primer año**, formulario de contacto, enlaces a redes, botón de WhatsApp, diseño adaptable a celular y mapa de ubicación. Desde el segundo año hay una **renovación anual** de hospedaje, dominio y mantenimiento (monto pendiente, ver §12).
 
@@ -90,16 +92,17 @@ Fuera de paquete (se cotiza en diagnóstico): blogs, sitios de descarga, revista
 
 ### Línea 2 · 3dev AI · Quetzal (activa)
 
+El asistente también se vende suelto, por un enlace web, sin necesidad de sitio. **Todo es pago único; solo el Agente lleva mensualidad.** La diferencia que se comunica al cliente: el asistente **contesta**, el agente **contesta y actúa**.
+
 | Oferta | Implementación | Mensualidad | Qué resuelve |
 | --- | --- | --- | --- |
-| **Oferta 0 — El primer flujo** | $3,900 | $990 | Un proceso manual puntual, automatizado, sin chatbot. Entrega en días. |
-| **Oferta 1 — Quetzal / Local** | $5,900 | $490 | Preguntas repetidas en un negocio local: landing de una página (plantilla de 3dev) más asistente web que responde y agenda en el chat. 300 conversaciones al mes; excedente $99 por cada 300 más. 1 a 2 semanas. |
-| **Oferta 1 — Quetzal / Local + WhatsApp** | $7,900 | $790 | Todo lo de Local, más el asistente en el WhatsApp del negocio: memoria de 90 días, aviso por WhatsApp, un mensaje de seguimiento y tomar la conversación desde el panel. Costo de Meta aparte, a costo. 2 a 3 semanas. |
-| **Oferta 2 — Quetzal / Flujos** | $19,900 | $4,990 | El asistente también actúa: agenda la cita dentro del chat, registra y avisa de cada prospecto, le escribe una vez por WhatsApp a quien dejó teléfono y no agendó, y suma 2 o 3 automatizaciones a la medida (conectar sistemas del negocio entra aquí). 2 a 3 semanas. |
+| **Asistente web** (Chatbot Quetzal) | $3,900 | — | Un chatbot con la voz del negocio, por enlace o sobre su sitio: responde, agenda en el chat (Cal.com), consulta un catálogo en hoja de Google, registra prospectos y avisa por correo. Un canal: web. Hasta 1,000 conversaciones/mes. |
+| **Asistente WhatsApp** | $5,900 | — | Todo lo del Asistente web, también por WhatsApp: memoria de 90 días, aviso por WhatsApp, un mensaje de seguimiento y tomar la conversación desde el panel. Hasta 1,500 conversaciones/mes. Costo de Meta aparte, a costo. |
+| **Agente con automatización** | $19,900 | $4,990 | Un agente que además actúa: todo lo del Asistente WhatsApp más una automatización acotada conectada al negocio (por ejemplo en n8n) y la conexión a sistemas propios (punto de venta, expedientes, seguimiento), con aprobación humana en lo sensible y soporte prioritario. Se vende aparte, sobre cualquier otra oferta. Volumen a definir en el diagnóstico. |
 
-WhatsApp tiene costo de Meta por mensaje (desde el 1 de octubre de 2026, también cada respuesta del asistente), aparte de 3dev; se cobra a costo. Oferta 1 trae volumen y excedente fijos (300 conversaciones; $99 por cada 300 más; un cambio de información al mes, $150 cada cambio extra). En Oferta 2 volumen y excedentes se fijan por negocio. Nunca "IA ilimitada".
+WhatsApp tiene costo de Meta por mensaje (desde el 1 de octubre de 2026, también cada respuesta del asistente), aparte de 3dev; se cobra a costo. Cada asistente trae un tope de conversaciones incluido y el excedente se cobra en bloques de 500 por $99. El volumen fino de cada negocio se fija en el diagnóstico. Nunca "IA ilimitada".
 
-**Lanzamiento de Oferta 1 (lo comunica el equipo, nunca Quetzal; ver regla 3):** para los primeros 5 negocios y hasta el 31 de diciembre de 2026, Local a $4,900 y Local + WhatsApp a $6,900 de implementación, sin mensualidad de 3dev los primeros 6 meses y, desde el mes 7, $299 y $599 al mes respectivamente, congelados. Meta se cobra aparte también durante el lanzamiento. Ver [ADR-0005](../decisions/0005-oferta-1-quetzal-local.md).
+**Sin promoción de lanzamiento (v3.0, 2026-11-28):** la promoción de los primeros 5 negocios queda retirada junto con las ofertas Quetzal / Local. Cualquier descuento futuro lo decide y comunica una persona, nunca Quetzal. Ver [ADR-0008](../decisions/0008-asistente-incluido-y-agente.md).
 
 ### Línea 3 · Estudio integrado (activa, sin precio publicado)
 
@@ -108,7 +111,7 @@ Proyecto integrado Brand · Product · AI, 8 a 16 semanas, **sin precio publicad
 ### Reglas de la escalera
 
 1. **Una sola recomendación.** Se recomienda el peldaño que resuelve el dolor que el cliente nombró, no un menú.
-2. **Web y AI se combinan, no se mezclan, salvo Oferta 1.** Quetzal / Local ya incluye una landing de una página hecha con la plantilla de 3dev: es la casa del asistente, no un paquete web. Un sitio de varias secciones (Web Completa o Tienda) con Quetzal se cotiza como dos productos; el precio es la suma.
+2. **El asistente va incluido en los paquetes web.** Cada paquete web trae un asistente sin mensualidad (Esencial: web; Completa y Tienda: web + WhatsApp). El Agente, que sí lleva mensualidad, siempre se vende aparte, encima de lo que el cliente ya tenga. El asistente suelto (por enlace) es para quien ya tiene sitio.
 3. **Si hay que ceder, se cede en implementación, no en mensualidad.** Ningún descuento lo comunica Quetzal; lo decide una persona.
 4. **Nada ilimitado en IA.** Cada propuesta fija volumen, canales, integraciones y excedentes.
 5. **Pago:** web 50% de anticipo y 50% al entregar contra factura; AI 50% de implementación para iniciar y mensualidad al activar producción.
@@ -117,8 +120,8 @@ Proyecto integrado Brand · Product · AI, 8 a 16 semanas, **sin precio publicad
 ### Recorrido esperado del cliente
 
 ```
-Web Esencial / Completa / Tienda  ──►  Oferta 0 o 1 (Local: atender y agendar)  ──►  Oferta 2 (que actúe)  ──►  Estudio integrado
-            (presencia)                         (atención)                          (operación)              (producto propio)
+Asistente web o WhatsApp (o incluido en una web)  ──►  Agente con automatización (que actúe)  ──►  Estudio integrado
+            (atender y agendar)                                   (operar)                          (producto propio)
 ```
 
 Cada sitio que entrega 3dev es una puerta natural a Quetzal: el botón de WhatsApp y el formulario ya están ahí; el asistente es el siguiente paso.
@@ -202,7 +205,7 @@ Se mantiene fuera: marketing digital, community management, soporte de productos
 
 **Ingresos:** implementación (web y AI) + recurrente (mensualidad AI + renovación anual web). El recurrente es la base; la implementación paga la adquisición.
 
-**Metas de arranque (90 días, del Proyecto Maestro):** 3 clientes pagadores; costo de IA por cliente medido desde el día uno; setup de Oferta 1 (Quetzal / Local) ≤ 5 horas una vez estabilizado el onboarding, landing incluida; handoff correcto 100% cuando falta información.
+**Metas de arranque (90 días, del Proyecto Maestro):** 3 clientes pagadores; costo de IA por cliente medido desde el día uno; setup del Asistente web ≤ 5 horas una vez estabilizado el onboarding; handoff correcto 100% cuando falta información.
 
 **Criterios para tomar un proyecto fuera de paquete:** que el alcance pueda cerrarse por escrito, que el margen sea sostenible, que no exija soporte de algo que 3dev no construyó, y que pueda convertirse en caso publicado (con autorización).
 
@@ -246,7 +249,7 @@ El conocimiento de Quetzal **no se genera** desde este documento (regla de Quetz
 
 ## 13. Próximos pasos
 
-1. Aplicar los cambios de Quetzal (conocimiento web, voz 1.4, evals) y correr `npm run check:offer` y `npm run eval:3dev`.
+1. Aplicar los cambios de Quetzal (v3.0: asistente incluido en las webs y suelto, agente aparte; conocimiento, voz 2.0, lock v3.0.0, evals) y correr `npm run check:offer` y `npm run eval:3dev`.
 2. Definir el monto de renovación anual y la respuesta sobre cobro en línea (§12, 1 y 2).
 3. Discovery de la página de planes en 3dev.mx: hero con la nueva propuesta de valor, opción "Sitio web" en contacto, precios desde `oferta.json`.
 4. Lista de 10 prospectos P0 del nicho elegido y demo grabable (sitio + Quetzal).

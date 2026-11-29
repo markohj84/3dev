@@ -1,6 +1,6 @@
 # ADR-0005 · Oferta 1 pasa a Quetzal / Local (landing + asistente) para el negocio local
 
-Fecha: 2026-10-30 · Estado: **aceptada** por Marco (propietario). Sustituye a "Oferta 1 — Quetzal / Asistente" ($7,900 + $2,490) de [ADR-0003](0003-estrategia-v2-escalera-pyme-y-web.md); no cambia Oferta 0, Oferta 2, 3dev Web ni el estudio integrado.
+Fecha: 2026-10-30 · Estado: **sustituida por [ADR-0008](0008-asistente-incluido-y-agente.md)** (antes aceptada) por Marco (propietario). Sustituye a "Oferta 1 — Quetzal / Asistente" ($7,900 + $2,490) de [ADR-0003](0003-estrategia-v2-escalera-pyme-y-web.md); no cambia Oferta 0, Oferta 2, 3dev Web ni el estudio integrado.
 
 ## Contexto
 
