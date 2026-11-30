@@ -18,6 +18,9 @@ export function recordLeadEvent(campaign, input, operator, now = new Date()) {
   if (previous && previous.stage === input.stage) return campaign;
   if (!previous && input.stage !== 'consulta') throw new Error('Registra primero la consulta');
   if (input.stage === 'anticipo_confirmado') {
+    if (history.some(event => event.leadId === input.leadId && event.stage === 'anticipo_confirmado')) {
+      throw new Error('Ya existe un anticipo confirmado para este prospecto');
+    }
     if (previous?.stage !== 'propuesta' || !Number.isSafeInteger(input.amountCents) || input.amountCents <= 0 ||
       typeof input.paymentReference !== 'string' || !input.paymentReference.trim()) {
       throw new Error('El anticipo requiere propuesta, importe y referencia de pago confirmada');
@@ -46,10 +49,15 @@ export function recordLeadEvent(campaign, input, operator, now = new Date()) {
 
 export function leadSummary(campaign) {
   const latest = new Map();
+  const confirmed = new Map();
   for (const event of campaign.leadEvents ?? []) latest.set(event.leadId, event);
+  for (const event of campaign.leadEvents ?? []) {
+    if (event.stage === 'anticipo_confirmado' && !confirmed.has(event.leadId)) {
+      confirmed.set(event.leadId, event.amountCents);
+    }
+  }
   return {
     byStage: Object.fromEntries(stages.map(stage => [stage, [...latest.values()].filter(event => event.stage === stage).length])),
-    confirmedCents: (campaign.leadEvents ?? []).filter(event => event.stage === 'anticipo_confirmado')
-      .reduce((total, event) => total + event.amountCents, 0),
+    confirmedCents: [...confirmed.values()].reduce((total, amount) => total + amount, 0),
   };
 }

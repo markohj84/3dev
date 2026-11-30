@@ -23,3 +23,15 @@ test('rechaza atribución no aprobada y eventos de otro cliente', () => {
   assert.throws(() => recordLeadEvent(campaign, { ...input, version: 1, variant: 'A' }, 'Marco'), /versión aprobada/);
   assert.throws(() => recordLeadEvent(campaign, { ...input, stage: 'anticipo_confirmado' }, 'Marco'), /primero/);
 });
+
+test('un prospecto no puede confirmar dos veces el mismo anticipo', () => {
+  const campaign = { id: 'piloto', clientId: '3dev', versions: [] };
+  const input = { clientId: '3dev', campaignId: 'piloto', leadId: 'prospecto-3', source: 'WhatsApp' };
+  const consulted = recordLeadEvent(campaign, { ...input, stage: 'consulta' }, 'Marco');
+  const proposed = recordLeadEvent(consulted, { ...input, stage: 'propuesta' }, 'Marco');
+  const paid = recordLeadEvent(proposed, { ...input, stage: 'anticipo_confirmado', amountCents: 295000, paymentReference: 'pago-1' }, 'Marco');
+  const movedBack = recordLeadEvent(paid, { ...input, stage: 'propuesta' }, 'Marco');
+  assert.throws(() => recordLeadEvent(movedBack, { ...input, stage: 'anticipo_confirmado', amountCents: 295000, paymentReference: 'pago-1' }, 'Marco'), /ya existe un anticipo/i);
+  assert.equal(leadSummary(movedBack).confirmedCents, 295000);
+  assert.equal(leadSummary({ ...movedBack, leadEvents: [...movedBack.leadEvents, paid.leadEvents.at(-1)] }).confirmedCents, 295000);
+});
