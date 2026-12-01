@@ -1,4 +1,11 @@
 const stages = ['consulta', 'calificado', 'propuesta', 'anticipo_confirmado', 'cerrado'];
+const activeStages = new Set(['consulta', 'calificado', 'propuesta']);
+
+function validDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T12:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
 
 export function recordLeadEvent(campaign, input, operator, now = new Date()) {
   if (input?.clientId !== campaign.clientId || input.campaignId !== campaign.id) {
@@ -13,9 +20,15 @@ export function recordLeadEvent(campaign, input, operator, now = new Date()) {
   if (typeof input.source !== 'string' || !input.source.trim()) {
     throw new Error('Indica de dónde procede este registro');
   }
+  if (activeStages.has(input.stage) &&
+    (typeof input.nextAction !== 'string' || !input.nextAction.trim() || !validDate(input.followUpDate))) {
+    throw new Error('Indica siguiente acción y fecha de seguimiento válida');
+  }
   const history = campaign.leadEvents ?? [];
   const previous = history.findLast(event => event.leadId === input.leadId);
-  if (previous && previous.stage === input.stage) return campaign;
+  if (previous && previous.stage === input.stage &&
+    (!activeStages.has(input.stage) ||
+      (previous.nextAction === input.nextAction.trim() && previous.followUpDate === input.followUpDate))) return campaign;
   if (!previous && input.stage !== 'consulta') throw new Error('Registra primero la consulta');
   if (input.stage === 'anticipo_confirmado') {
     if (history.some(event => event.leadId === input.leadId && event.stage === 'anticipo_confirmado')) {
@@ -38,6 +51,7 @@ export function recordLeadEvent(campaign, input, operator, now = new Date()) {
     source: input.source.trim(),
     operator: operator.trim(),
     at: now.toISOString(),
+    ...(activeStages.has(input.stage) ? { nextAction: input.nextAction.trim(), followUpDate: input.followUpDate } : {}),
     ...(previous ? {} : { version: input.version ?? null, variant: input.variant ?? null }),
     ...(input.stage === 'anticipo_confirmado' ? {
       amountCents: input.amountCents,
@@ -59,5 +73,8 @@ export function leadSummary(campaign) {
   return {
     byStage: Object.fromEntries(stages.map(stage => [stage, [...latest.values()].filter(event => event.stage === stage).length])),
     confirmedCents: [...confirmed.values()].reduce((total, amount) => total + amount, 0),
+    followUps: [...latest.values()].filter(event => activeStages.has(event.stage) && event.followUpDate)
+      .map(({ leadId, stage, nextAction, followUpDate }) => ({ leadId, stage, nextAction, followUpDate }))
+      .sort((a, b) => a.followUpDate.localeCompare(b.followUpDate) || a.leadId.localeCompare(b.leadId)),
   };
 }

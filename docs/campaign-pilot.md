@@ -44,10 +44,10 @@ Ejecuta `node scripts/campaign-pilot.mjs review` para ver la última corrección
 Registra cada avance con `node scripts/campaign-pilot.mjs lead prospecto.json "Marco"`. Usa un identificador interno en `leadId` y conserva la ruta del historial en `THREEDEV_CAMPAIGN_STATE`. Ejemplo de primer evento:
 
 ```json
-{"clientId":"3dev","campaignId":"cotizaciones-whatsapp","leadId":"prospecto-1","stage":"consulta","source":"WhatsApp, anuncio A","version":1,"variant":"A"}
+{"clientId":"3dev","campaignId":"cotizaciones-whatsapp","leadId":"prospecto-1","stage":"consulta","source":"WhatsApp, anuncio A","version":1,"variant":"A","nextAction":"Responder la consulta","followUpDate":"2026-12-02"}
 ```
 
-Las etapas son `consulta`, `calificado`, `propuesta`, `anticipo_confirmado` y `cerrado`. Para un referido sin anuncio, omite `version` y `variant`. Al pasar a `anticipo_confirmado`, añade `amountCents` y una `paymentReference` de una operación ya comprobada. El comando `review` muestra cantidades por etapa y anticipos confirmados. El historial guarda responsable, origen y fecha de cada cambio. Evita incluir números telefónicos y datos personales en los archivos de prospectos.
+Las etapas son `consulta`, `calificado`, `propuesta`, `anticipo_confirmado` y `cerrado`. Para un referido sin anuncio, omite `version` y `variant`. En las etapas activas indica siempre `nextAction` y `followUpDate` (AAAA-MM-DD). Puedes cambiar ambos sin cambiar de etapa; el historial conserva las revisiones y `review` muestra la última acción de cada prospecto ordenada por fecha. Al pasar a `anticipo_confirmado`, añade `amountCents` y una `paymentReference` de una operación ya comprobada. El comando `review` muestra cantidades por etapa y anticipos confirmados. El historial guarda responsable, origen y fecha de cada cambio. Evita incluir números telefónicos y datos personales en los archivos de prospectos.
 ## Guardar resultados diarios por anuncio
 
 Después de una publicación manual autorizada, usa `node scripts/campaign-pilot.mjs import-results resultados.json "Nombre del responsable"`. El archivo debe contener los cinco totales del apartado anterior y los campos clientId, campaignId, version (número aprobado), variant (A o B, según el orden de los anuncios), date (AAAA-MM-DD, día local) y source (referencia al corte utilizado). Incluye solo datos atribuibles a esa variante en ese día. El comando guarda el corte en el historial privado de la campaña; puedes consultarlo con show.
