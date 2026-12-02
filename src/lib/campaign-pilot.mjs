@@ -59,3 +59,24 @@ export function approvedCampaign(campaign) {
   if (!current?.approval) throw new Error('La versión actual requiere revisión');
   return structuredClone(current);
 }
+
+export function authorizeLaunch(campaign, { clientId, campaignId, version, destination, spendCapCents, reviewer, now = new Date() }) {
+  if (clientId !== campaign.clientId || campaignId !== campaign.id) {
+    throw new Error('La autorización debe corresponder al cliente y la campaña');
+  }
+  const current = campaign.versions.at(-1);
+  if (!current?.approval || current.number !== version) {
+    throw new Error('La campaña requiere la versión actual de anuncios aprobada');
+  }
+  if (!Number.isSafeInteger(spendCapCents) || spendCapCents <= 0 || spendCapCents > current.brief.budgetCents) {
+    throw new Error('El tope de gasto debe ser positivo y no superar el presupuesto del brief');
+  }
+  const target = required(destination, 'Destino');
+  if (/pendiente|por confirmar/i.test(target)) throw new Error('Confirma el destino real antes de autorizar');
+  if ((campaign.launchApprovals ?? []).some(item => item.version === version)) {
+    throw new Error('Esta versión ya tiene autorización de campaña y gasto');
+  }
+  return { ...campaign, launchApprovals: [...(campaign.launchApprovals ?? []), {
+    version, destination: target, spendCapCents, reviewer: required(reviewer, 'Revisor'), at: now.toISOString(),
+  }] };
+}

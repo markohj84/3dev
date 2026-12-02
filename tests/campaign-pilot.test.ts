@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createCampaign, draftCampaign, approveCampaign, approvedCampaign } from '../src/lib/campaign-pilot.mjs';
+import { createCampaign, draftCampaign, approveCampaign, approvedCampaign, authorizeLaunch } from '../src/lib/campaign-pilot.mjs';
 
 const brief = {
   id: 'cotizaciones-whatsapp',
@@ -35,4 +35,20 @@ test('un borrador requiere revisión y una revisión anterior no autoriza la nue
 test('rechaza presupuestos inválidos y anuncios duplicados', async () => {
   assert.throws(() => createCampaign({ ...brief, budgetCents: -1 }), /presupuesto/);
   await assert.rejects(draftCampaign(createCampaign(brief), async () => [ads[0], ads[0]]), /distintos/);
+});
+
+test('separa revisión de anuncios de autorización de campaña y gasto', async () => {
+  const draft = await draftCampaign(createCampaign(brief), async () => ads);
+  const request = { clientId: '3dev', campaignId: brief.id, version: 1, destination: 'WhatsApp Business verificado de 3DEV', spendCapCents: 100000, reviewer: 'Marco', now: new Date(0) };
+  assert.throws(() => authorizeLaunch(draft, request), /anuncios aprobada/);
+  const approved = approveCampaign(draft, { version: 1, reviewer: 'Marco' });
+  assert.throws(() => authorizeLaunch(approved, { ...request, clientId: 'otro' }), /cliente/);
+  assert.throws(() => authorizeLaunch(approved, { ...request, spendCapCents: 100001 }), /tope de gasto/);
+  assert.throws(() => authorizeLaunch(approved, { ...request, destination: 'pendiente de confirmar' }), /destino real/);
+  const authorized = authorizeLaunch(approved, request);
+  assert.equal(authorized.launchApprovals[0].spendCapCents, 100000);
+  assert.equal(authorized.launchApprovals[0].reviewer, 'Marco');
+  assert.throws(() => authorizeLaunch(authorized, request), /ya tiene autorización/);
+  const revised = await draftCampaign(authorized, async () => ads);
+  assert.throws(() => authorizeLaunch(revised, { ...request, version: 2 }), /anuncios aprobada/);
 });

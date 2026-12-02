@@ -31,7 +31,7 @@ test('calcula costo por prospecto y flujo de efectivo dentro del periodo', () =>
 
 test('la importación conserva revisiones por cliente, anuncio y día', async () => {
   const { importDailyResults } = await import('../src/lib/campaign-metrics.mjs');
-  const campaign = { clientId: 'prueba', id: 'piloto', versions: [{ number: 1, approval: { reviewer: 'Prueba' } }] };
+  const campaign = { clientId: 'prueba', id: 'piloto', versions: [{ number: 1, approval: { reviewer: 'Prueba' } }], launchApprovals: [{ version: 1, reviewer: 'Prueba', spendCapCents: 1000 }] };
   const row = { clientId: 'prueba', campaignId: 'piloto', version: 1, variant: 'A', date: '2026-11-23', source: 'fixture', spendCents: 100, conversations: 1, qualified: 1, proposals: 0, receivedCents: 0 };
   const first = importDailyResults(campaign, row, 'Prueba');
   assert.equal(importDailyResults(first, row, 'Prueba'), first);
@@ -41,6 +41,7 @@ test('la importación conserva revisiones por cliente, anuncio y día', async ()
   assert.throws(() => importDailyResults(first, { ...row, clientId: 'otro' }, 'Prueba'), /cliente/);
   assert.throws(() => importDailyResults(first, { ...row, version: 2 }, 'Prueba'), /aprobación/);
   assert.throws(() => importDailyResults(first, { ...row, date: '2026-02-31' }, 'Prueba'), /Fecha/);
+  assert.throws(() => importDailyResults({ ...campaign, launchApprovals: [] }, row, 'Prueba'), /autorización separada/);
 });
 
 test('la revisión utiliza la última corrección y evita decidir con datos escasos', async () => {

@@ -21,6 +21,9 @@ export function importDailyResults(campaign, input, operator, now = new Date()) 
   }
   const version = campaign.versions.find(item => item.number === input.version);
   if (!version?.approval) throw new Error('La versión indicada requiere aprobación');
+  if (!(campaign.launchApprovals ?? []).some(item => item.version === input.version)) {
+    throw new Error('La campaña y el gasto requieren autorización separada de los anuncios');
+  }
   const { date, variant, source } = input;
   if (!['A', 'B'].includes(variant)) throw new Error('Indica la variante A o B');
   const day = new Date(date + 'T12:00:00Z');
