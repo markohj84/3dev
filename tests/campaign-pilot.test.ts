@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createCampaign, draftCampaign, approveCampaign, approvedCampaign, authorizeLaunch } from '../src/lib/campaign-pilot.mjs';
+import { createCampaign, draftCampaign, approveCampaign, approvedCampaign, authorizeLaunch, recordManualPublication } from '../src/lib/campaign-pilot.mjs';
 
 const brief = {
   id: 'cotizaciones-whatsapp',
@@ -51,4 +51,17 @@ test('separa revisión de anuncios de autorización de campaña y gasto', async 
   assert.throws(() => authorizeLaunch(authorized, request), /ya tiene autorización/);
   const revised = await draftCampaign(authorized, async () => ads);
   assert.throws(() => authorizeLaunch(revised, { ...request, version: 2 }), /anuncios aprobada/);
+});
+
+test('registra por variante la publicación manual reportada sin publicarla', async () => {
+  const draft = await draftCampaign(createCampaign(brief), async () => ads);
+  const approved = approveCampaign(draft, { version: 1, reviewer: 'Marco' });
+  const report = { clientId: '3dev', campaignId: brief.id, version: 1, variant: 'A', date: '2026-12-04', source: 'captura-interna-1', operator: 'Marco' };
+  assert.throws(() => recordManualPublication(approved, report), /autorización/);
+  const authorized = authorizeLaunch(approved, { clientId: '3dev', campaignId: brief.id, version: 1, destination: 'WhatsApp comercial confirmado', spendCapCents: 100000, reviewer: 'Marco' });
+  assert.throws(() => recordManualPublication(authorized, { ...report, clientId: 'otro' }), /cliente/);
+  assert.throws(() => recordManualPublication(authorized, { ...report, date: '2026-02-30' }), /Fecha/);
+  const recorded = recordManualPublication(authorized, report);
+  assert.equal(recorded.manualPublications[0].source, 'captura-interna-1');
+  assert.throws(() => recordManualPublication(recorded, report), /ya tiene/);
 });

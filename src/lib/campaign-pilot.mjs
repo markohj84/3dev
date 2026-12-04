@@ -80,3 +80,28 @@ export function authorizeLaunch(campaign, { clientId, campaignId, version, desti
     version, destination: target, spendCapCents, reviewer: required(reviewer, 'Revisor'), at: now.toISOString(),
   }] };
 }
+
+export function recordManualPublication(campaign, { clientId, campaignId, version, variant, date, source, operator, now = new Date() }) {
+  if (clientId !== campaign.clientId || campaignId !== campaign.id) {
+    throw new Error('La publicación reportada debe corresponder al cliente y la campaña');
+  }
+  const current = campaign.versions.at(-1);
+  if (!current?.approval || current.number !== version ||
+    !(campaign.launchApprovals ?? []).some(item => item.version === version)) {
+    throw new Error('La versión requiere revisión y autorización de campaña y gasto');
+  }
+  if (!['A', 'B'].includes(variant)) throw new Error('Indica la variante A o B');
+  const day = new Date(date + 'T12:00:00Z');
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    !Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== date) {
+    throw new Error('Fecha de publicación inválida');
+  }
+  const evidence = required(source, 'Referencia de publicación');
+  const actor = required(operator, 'Responsable');
+  if ((campaign.manualPublications ?? []).some(item => item.version === version && item.variant === variant)) {
+    throw new Error('Esta variante ya tiene una publicación registrada');
+  }
+  return { ...campaign, manualPublications: [...(campaign.manualPublications ?? []), {
+    version, variant, date, source: evidence, operator: actor, recordedAt: now.toISOString(),
+  }] };
+}

@@ -4,7 +4,7 @@ import { importDailyResults, reviewCampaign, summarizeResults } from '../src/lib
 import { leadSummary, recordLeadEvent } from '../src/lib/campaign-leads.mjs';
 import { dirname, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { createCampaign, draftCampaign, approveCampaign, authorizeLaunch } from '../src/lib/campaign-pilot.mjs';
+import { createCampaign, draftCampaign, approveCampaign, authorizeLaunch, recordManualPublication } from '../src/lib/campaign-pilot.mjs';
 
 const brief = {
   id: 'cotizaciones-whatsapp',
@@ -47,8 +47,8 @@ async function execute() {
     console.log('Brief guardado en ' + statePath);
     return;
   }
-  if (!['draft', 'draft-ai', 'show', 'review', 'approve', 'authorize-launch', 'import-results', 'lead'].includes(command)) {
-    throw new Error('Uso: node scripts/campaign-pilot.mjs draft | draft-ai | show | review | approve <versión> <revisor> | authorize-launch <archivo.json> <revisor> | report <archivo.json> | import-results <archivo.json> <responsable> | lead <archivo.json> <responsable>');
+  if (!['draft', 'draft-ai', 'show', 'review', 'approve', 'authorize-launch', 'record-publication', 'import-results', 'lead'].includes(command)) {
+    throw new Error('Uso: node scripts/campaign-pilot.mjs draft | draft-ai | show | review | approve <versión> <revisor> | authorize-launch <archivo.json> <revisor> | record-publication <archivo.json> <responsable> | report <archivo.json> | import-results <archivo.json> <responsable> | lead <archivo.json> <responsable>');
   }
   let campaign;
   try {
@@ -96,6 +96,9 @@ async function execute() {
   } else if (command === 'authorize-launch') {
     const input = JSON.parse(await readFile(version, 'utf8'));
     campaign = authorizeLaunch(campaign, { ...input, reviewer });
+  } else if (command === 'record-publication') {
+    const input = JSON.parse(await readFile(version, 'utf8'));
+    campaign = recordManualPublication(campaign, { ...input, operator: reviewer });
   } else {
     campaign = approveCampaign(campaign, { version: Number(version), reviewer });
   }
@@ -103,9 +106,10 @@ async function execute() {
   const temporary = statePath + '.' + randomUUID();
   await writeFile(temporary, JSON.stringify(campaign, null, 2) + '\n', { mode: 0o600 });
   await rename(temporary, statePath);
-  if (command === 'import-results' || command === 'lead' || command === 'authorize-launch') {
+  if (command === 'import-results' || command === 'lead' || command === 'authorize-launch' || command === 'record-publication') {
     console.log(JSON.stringify(command === 'lead' ? campaign.leadEvents.at(-1) :
-      command === 'authorize-launch' ? campaign.launchApprovals.at(-1) : campaign.results.at(-1), null, 2));
+      command === 'authorize-launch' ? campaign.launchApprovals.at(-1) :
+      command === 'record-publication' ? campaign.manualPublications.at(-1) : campaign.results.at(-1), null, 2));
     return;
   }
   const current = campaign.versions.at(-1);
@@ -113,7 +117,7 @@ async function execute() {
 }
 
 async function run() {
-  if (!['init', 'draft', 'draft-ai', 'approve', 'authorize-launch', 'import-results', 'lead'].includes(command)) return execute();
+  if (!['init', 'draft', 'draft-ai', 'approve', 'authorize-launch', 'record-publication', 'import-results', 'lead'].includes(command)) return execute();
   await mkdir(dirname(statePath), { recursive: true });
   const lock = statePath + '.lock';
   try {

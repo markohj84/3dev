@@ -30,6 +30,10 @@ export function importDailyResults(campaign, input, operator, now = new Date()) 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== date) {
     throw new Error('Fecha de resultados inválida');
   }
+  const publication = (campaign.manualPublications ?? []).find(item => item.version === input.version && item.variant === variant);
+  if (!publication || date < publication.date) {
+    throw new Error('Registra primero la publicación manual de esta variante y fecha');
+  }
   if (typeof operator !== 'string' || !operator.trim() || typeof source !== 'string' || !source.trim()) {
     throw new Error('Indica responsable y referencia del reporte');
   }
