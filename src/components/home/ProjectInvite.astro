@@ -1,0 +1,100 @@
+---
+import { quetzalWhatsApp } from '../../lib/whatsapp';
+import Button from '../Button.astro';
+import { MessageCircle, ArrowUpRight } from '@lucide/astro';
+---
+<section id="contacto-home" aria-labelledby="closing-title">
+  <div class="container">
+    <div class="message">
+      <h2 id="closing-title">¿Qué quieres<br/> construir?</h2>
+      <p>Cuéntanos qué necesita tu negocio y definamos juntos el primer paso.</p>
+      <div class="actions">
+        <Button href="/contacto#contact-form">Iniciar un proyecto <ArrowUpRight class="arrow" size={19} aria-hidden="true"/></Button>
+        <a class="whatsapp" href={quetzalWhatsApp} target="_blank" rel="noopener noreferrer">
+          <MessageCircle size={18} aria-hidden="true"/>WhatsApp
+        </a>
+      </div>
+    </div>
+    <svg class="journey" viewBox="0 0 520 292" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <defs>
+        <path id="flight-route" pathLength="100" d="M27 224C118 293 250 222 204 160C172 118 94 158 138 205C172 241 249 215 317 149"/>
+        <path id="flight-star" d="M0 -14Q1 -1 13 0Q1 1 0 14Q-1 1 -13 0Q-1 -1 0 -14Z"/>
+      </defs>
+      <g stroke-width="1.5" opacity=".56">
+        <path d="M51 101H139M106 91H163M409 235H491M458 224H510"/>
+      </g>
+      <circle cx="27" cy="224" r="12" opacity=".5" stroke-width="1.5"/>
+      <circle cx="27" cy="224" r="5" fill="currentColor"/>
+      <use href="#flight-route" stroke-dasharray="1.2 1.3" stroke-width="2.5"/>
+      <use class="trail" href="#flight-route" stroke-dasharray="2 108" stroke-width="5"/>
+      <g class="plane">
+        <path d="M227 101L483 30 396 211 349 158 303 194 310 131Z" fill="var(--surface-paper)" stroke-width="3"/>
+        <path d="M310 131L483 30 334 146 303 194Z" fill="var(--surface-brand)"/>
+        <path d="M303 194L334 146 349 158Z" fill="currentColor"/>
+        <path d="M334 146L483 30 396 211Z" fill="var(--surface-brand)" fill-opacity=".35"/>
+        <path d="M227 101L483 30 396 211 334 146M227 101L310 131 303 194 347 160" stroke-width="3"/>
+        <path d="M274 103l51 -14M403 167l11 -23" stroke-width="1.6" opacity=".6"/>
+      </g>
+      <g fill="var(--surface-paper)" stroke-width="1.8">
+        <use href="#flight-star" x="182" y="52" class="star"/>
+        <use href="#flight-star" transform="translate(462 172) scale(.75)" class="star second"/>
+        <use href="#flight-star" transform="translate(268 250) scale(.6)" class="star third"/>
+      </g>
+    </svg>
+  </div>
+</section>
+<script>
+  const drawing = document.querySelector('#contacto-home .journey');
+  if (drawing) {
+    const observer = new IntersectionObserver(([entry]) => {
+      entry.target.toggleAttribute('data-in-view', entry.isIntersecting);
+    });
+    observer.observe(drawing);
+    document.addEventListener('astro:before-swap', () => observer.disconnect(), {once:true});
+  }
+</script>
+<style>
+  section { background:var(--surface-brand); color:var(--text-on-brand); --focus-ring:var(--text-on-brand); }
+  .container { display:grid; grid-template-columns:1fr 1fr; gap:var(--grid-gap); align-items:center; padding-block:clamp(44px,5vw,76px); }
+  h2 { font:var(--type-title); letter-spacing:-.055em; }
+  p { max-width:39ch; margin-block:var(--s-4) var(--s-6); font-size:clamp(16px,1.35vw,18px); line-height:1.5; }
+  .actions { display:flex; align-items:center; flex-wrap:wrap; gap:var(--s-6); }
+  .actions :global(.button) { background:var(--text-on-brand); color:var(--surface-paper); }
+  .actions :global(.button:hover) { color:var(--surface-brand); border-color:var(--text-on-brand); }
+  .whatsapp { display:inline-flex; align-items:center; gap:var(--s-2); min-height:48px; font:500 13px var(--font-mono); text-underline-offset:5px; }
+  .whatsapp:hover { text-decoration:underline; }
+  .journey { width:100%; max-width:530px; justify-self:end; }
+  .trail { opacity:0; }
+  @media(prefers-reduced-motion:no-preference) {
+    [data-in-view] .plane { transform-origin:356px 120px; animation:paper-flight 6s ease-in-out infinite; }
+    [data-in-view] .trail { animation:paper-trail 6s ease-in-out infinite; }
+    [data-in-view] .star { animation:paper-star 6s ease-in-out infinite; }
+    [data-in-view] .second { animation-delay:-2s; }
+    [data-in-view] .third { animation-delay:-4s; }
+    @keyframes paper-flight {
+      0%,100% { translate:-5px 5px; rotate:1deg; }
+      50% { translate:8px -9px; rotate:-3deg; }
+    }
+    @keyframes paper-trail {
+      0% { stroke-dashoffset:2; opacity:0; }
+      8%,36% { opacity:1; }
+      47%,100% { stroke-dashoffset:-97; opacity:0; }
+    }
+    @keyframes paper-star { 0%,50%,100% { opacity:.25; } 25% { opacity:1; } }
+  }
+  @media(max-width:60rem) {
+    .actions { gap:var(--s-4); }
+    .actions :global(.button) { gap:var(--s-3); padding:var(--s-3) var(--s-4); }
+  }
+  @media(max-width:47.99rem) {
+    .container { grid-template-columns:1fr; gap:var(--s-3); padding-block:var(--s-5) var(--s-10); }
+    .journey { grid-row:1; width:min(85%,300px); justify-self:center; }
+    .message { width:min(100%,430px); justify-self:center; }
+    p { margin-block:var(--s-3) var(--s-5); }
+  }
+  @media(max-width:22rem) {
+    .actions { gap:var(--s-3); }
+    .actions :global(.button) { padding-inline:var(--s-2); gap:var(--s-2); }
+    .whatsapp { gap:var(--s-1); font-size:12px; }
+  }
+</style>

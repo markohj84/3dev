@@ -1,0 +1,210 @@
+---
+import ClinicDemo from './ClinicDemo.astro';
+import { Stethoscope, Coffee, Utensils, Building2 } from '@lucide/astro';
+import SectorSite from "./SectorSite.astro";
+const sectors = [
+  { id: 'salud', label: 'Salud', brand: 'Clínica Nogal', Icon: Stethoscope },
+  { id: 'cafe', label: 'Cafeterías', brand: 'Casa Tueste', Icon: Coffee },
+  { id: 'mesa', label: 'Restaurantes', brand: 'Mesa de Barrio', Icon: Utensils },
+  { id: 'servicios', label: 'Empresas', brand: 'NORTE', Icon: Building2 },
+];
+---
+<div class="portfolio" data-sector-gallery>
+  <div class="intro"><slot /></div>
+  <div class="stage">
+    <div class="browser-rail" aria-hidden="true"><span class="browser-lights"><i></i><i></i><i></i></span><span class="browser-title"><span class="title-health">Clínica Dental Nogal</span><span class="title-cafe">Casa Tueste</span><span class="title-mesa">Mesa de Barrio</span><span class="title-servicios">NORTE</span></span><span class="browser-mark">↗</span></div>
+    <figure class="piece health" id="muestra-salud" aria-label="Demo de Clínica Dental Nogal">
+      <a class="health-displays" href="https://demo.3dev.mx/" target="_blank" rel="noopener noreferrer"><ClinicDemo /></a>
+    </figure>
+    <figure class="piece coffee" id="muestra-cafe" aria-label="Concepto de cafetería Casa Tueste">
+      <SectorSite id="cafe"/>
+    </figure>
+    <figure class="piece food" id="muestra-mesa" aria-label="Concepto de restaurante Mesa de Barrio">
+      <SectorSite id="mesa"/>
+    </figure>
+    <figure class="piece firm" id="muestra-servicios" aria-label="Concepto de empresa de arquitectura Norte">
+      <SectorSite id="servicios"/>
+    </figure>
+  </div>
+  <div class="dock">
+    <fieldset class="picker">
+      <legend>Explora por sector</legend>
+      <div class="choices">
+        {sectors.map(({id, label, Icon, brand}, index) => (
+          <label>
+            <input type="radio" name="web-sector" value={id} checked={index === 0} aria-controls={'muestra-' + id} />
+            <span class="choice"><Icon size={21} aria-hidden="true" /><span><b>{label}</b><small>{brand}</small></span></span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="toolbar" hidden>
+      <output aria-live="polite" aria-atomic="true"></output>
+      <div class="arrows">
+        <button type="button" data-playback aria-label="Pausar rotación">Ⅱ</button>
+        <button type="button" data-step="-1" aria-label="Sector anterior">←</button>
+        <button type="button" data-step="1" aria-label="Sector siguiente">→</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  for (const gallery of document.querySelectorAll<HTMLElement>('[data-sector-gallery]')) {
+    const options = Array.from(gallery.querySelectorAll<HTMLInputElement>('input[name="web-sector"]'));
+    const stage = gallery.querySelector<HTMLElement>('.stage')!;
+    const toolbar = gallery.querySelector<HTMLElement>('.toolbar')!;
+    const status = toolbar.querySelector('output')!;
+
+    const playback = toolbar.querySelector<HTMLButtonElement>('[data-playback]')!;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let playing = !motion.matches;
+    let visible = false;
+    let timer: number | undefined;
+
+    function schedule() {
+      window.clearTimeout(timer);
+      const running = playing && visible && !document.hidden;
+      status.setAttribute('aria-live', running ? 'off' : 'polite');
+      playback.textContent = playing ? 'Ⅱ' : '▶';
+      playback.setAttribute('aria-label', playing ? 'Pausar rotación' : 'Reproducir galería');
+      if (running) timer = window.setTimeout(() => move(1), 5500);
+    }
+
+    playback.addEventListener('click', () => {
+      playing = !playing;
+      gallery.toggleAttribute('data-art-paused', !playing);
+      schedule();
+    });
+    gallery.addEventListener('focusin', event => {
+      if (event.target === playback) return;
+      playing = false;
+      schedule();
+    });
+    motion.addEventListener('change', () => {
+      if (motion.matches) playing = false;
+      schedule();
+    });
+    document.addEventListener('visibilitychange', schedule);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    }, { threshold: 0.25 }).observe(stage);
+
+    function updateStatus() {
+      const index = options.findIndex(option => option.checked);
+      status.value = (index + 1) + ' / ' + options.length + ' · ' + options[index].labels![0].querySelector('b')!.textContent;
+      schedule();
+    }
+    function move(direction: number) {
+      const current = options.findIndex(option => option.checked);
+      options[(current + direction + options.length) % options.length].click();
+    }
+
+    gallery.addEventListener('change', updateStatus);
+    toolbar.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
+      button.addEventListener('click', () => move(Number(button.dataset.step)));
+    });
+    let start: { id: number; x: number; y: number } | undefined;
+    stage.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'touch' && event.isPrimary && !(event.target as Element).closest('a, button, label, input')) {
+        start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      }
+    });
+    stage.addEventListener('pointercancel', () => { start = undefined; });
+    stage.addEventListener('pointerup', event => {
+      if (!start || start.id !== event.pointerId) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      start = undefined;
+      if (Math.abs(dx) > 44 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
+    });
+    window.addEventListener('pageshow', updateStatus);
+    updateStatus();
+    toolbar.hidden = false;
+  }
+</script>
+<style>
+  .portfolio {
+
+    --highlight:#cfc4ed;
+    position:relative; isolation:isolate; display:grid;
+    grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);
+    align-items:center; gap:clamp(20px,2.4vw,36px);
+    padding-block:clamp(24px,3vw,38px) clamp(16px,2vw,26px);
+  }
+  .portfolio::before {
+    content:''; position:absolute; z-index:-1; inset:0 calc((100% - 100vw)/2);
+    background:radial-gradient(circle,var(--accent-default) .8px,transparent 1.1px) center/24px 24px; opacity:.15;
+  }
+  .portfolio:has([value="cafe"]:checked) { --highlight:#ffe1a6; }
+  .portfolio:has([value="mesa"]:checked) { --highlight:#f4beaa; }
+  .portfolio:has([value="servicios"]:checked) { --highlight:#d4f76e; }
+  fieldset,legend,figure { margin:0; padding:0; border:0; }
+  .intro { color:#fafbf6; }
+  .stage { container-type:inline-size; min-width:0; width:100%; max-width:760px; justify-self:end; touch-action:pan-y pinch-zoom; border:1px solid #ffffff57; border-radius:var(--r-lg); overflow:hidden; background:#191d1a; box-shadow:0 28px 70px #0009,0 0 75px color-mix(in srgb,var(--highlight) 22%,transparent); }
+  .browser-rail { height:38px; display:flex; align-items:center; justify-content:space-between; gap:16px; padding-inline:14px; color:#e8ece5; background:#171d19; border-bottom:1px solid #ffffff2b; font:11px var(--font-mono); }
+  .browser-lights { display:flex; gap:5px; }
+  .browser-lights i { width:7px; height:7px; border-radius:50%; background:#839286; opacity:.7; }
+  .browser-lights i:first-child { background:#f0ab98; }
+  .browser-lights i:nth-child(2) { background:#ead497; }
+  .browser-title { flex:1; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .browser-title span { display:none; }
+  .title-health,.portfolio:has([value="cafe"]:checked) .title-cafe,.portfolio:has([value="mesa"]:checked) .title-mesa,.portfolio:has([value="servicios"]:checked) .title-servicios { display:inline!important; }
+  .portfolio:has(input[name="web-sector"]:not([value="salud"]):checked) .title-health { display:none!important; }
+  .browser-mark { font-size:15px; line-height:1; }
+  .dock { grid-column:1/-1; display:flex; align-items:center; gap:clamp(16px,2vw,28px); border-top:1px solid #ffffff38; padding-top:12px; }
+  .picker { flex:1; min-width:0; }
+  legend,output { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .choices { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(12px,2vw,32px); }
+  label { position:relative; cursor:pointer; }
+  input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; z-index:2; cursor:pointer; }
+  .choice { height:100%; display:flex; align-items:center; gap:12px; padding:10px 12px; border:1px solid transparent; color:#f3f4ef; border-radius:var(--r-sm); }
+
+  .choice b,.choice small { display:block; line-height:1.25; }
+  .choice b { font-size:clamp(13px,1.3vw,18px); }
+  .choice small { color:#d3d5ce; font-size:12px; margin-top:3px; }
+  label:hover .choice { background:#ffffff12; }
+  input:checked + .choice { background:#ffffff16; border-color:var(--highlight); }
+  input:focus-visible + .choice,.arrows button:focus-visible { outline:3px solid var(--focus-ring); outline-offset:2px; }
+  .toolbar:not([hidden]) { display:flex; flex:none; justify-content:flex-end; }
+  .arrows { display:flex; gap:12px; }
+  .arrows button { width:44px; height:44px; border-radius:50%; border:1px solid #ffffff57; background:#151a16; color:#fff; cursor:pointer; font-size:1.15rem; }
+  .arrows button:hover { background:var(--highlight); color:#17221a; }
+  .piece { display:none; aspect-ratio:1.62; position:relative; isolation:isolate; overflow:hidden; color:var(--tone); background:var(--back); }
+  .health { display:block; --tone:#2d203d; background:radial-gradient(ellipse at 18% 0%,#f8f5fc 0%,#e4dded 38%,#b6a7cd 85%); }
+  .portfolio:has(input[name="web-sector"]:not([value="salud"]):checked) .health { display:none; }
+  .portfolio:has([value="cafe"]:checked) .coffee,
+  .portfolio:has([value="mesa"]:checked) .food,
+  .portfolio:has([value="servicios"]:checked) .firm { display:block; }
+  .health-displays { position:absolute; inset:0; }
+  .health-displays:focus-visible { outline-offset:-5px; }
+  @media(prefers-reduced-motion:no-preference) {
+    .piece { animation:sample-in .32s var(--ease-out); }
+
+    @keyframes sample-in { from { opacity:.65; transform:translateY(7px); } }
+  }
+  @media(max-width:850px) {
+    .portfolio { grid-template-columns:1fr; gap:18px; }
+    .stage { width:100%; max-width:760px; justify-self:center; }
+  }
+  @media(max-width:960px) {
+    .choices { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
+    .choice { padding:8px; gap:10px; }
+  }
+  @media(max-width:650px) {
+    .dock { display:block; }
+    .toolbar:not([hidden]) { margin-top:12px; justify-content:center; }
+  }
+  @media(max-width:560px) {
+    .portfolio { padding-block:22px 16px; gap:14px; }
+    .choice b { font-size:14px; }
+    .choice small { font-size:12px; }
+
+    .browser-rail { height:30px; padding-inline:10px; font-size:9px; }
+  }
+  @media(max-width:370px) {
+    .choices { gap:10px; }
+    .choice { gap:7px; padding:6px; }
+
+  }
+</style>

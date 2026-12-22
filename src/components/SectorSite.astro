@@ -1,0 +1,148 @@
+---
+import DemoArt from './DemoArt.astro';
+const art = { cafe:['filter','latte'], mesa:['pasta','cake'], servicios:['patio','interior'] } as const;
+import { sites, type SiteId } from '../lib/sectorSites';
+import SectorJourney from './SectorJourney.astro';
+interface Props { id: SiteId; full?: boolean }
+const { id, full = false } = Astro.props;
+const site = sites[id];
+const destination = full ? '#coleccion' : '/web/demos/' + id + '/';
+const path = full ? '' : '/web/demos/' + id + '/';
+const nav = {
+  cafe: [['Carta', 'carta'], ['Visítanos', 'visita']],
+  mesa: [['Carta', 'carta'], ['Reservas', 'reservas']],
+  servicios: [['Obras', 'coleccion'], ['Consulta', 'consulta']],
+}[id];
+const Heading = full ? 'h1' : 'h2';
+---
+<div class:list={['concept', id, { full }]} id={full ? 'portada' : undefined}>
+  <header class="bar">
+    {id === 'servicios' ? <strong>Estudio de arquitectura</strong> : <strong class="coffee-brand">{site.name}</strong>}
+    <nav aria-label={'Navegación de ' + site.name}>{nav.map(([label, anchor]) => <a href={path + '#' + anchor}>{label}</a>)}</nav>
+  </header>
+  {id === 'cafe' && <div class="cover roaster">
+
+    <div class="roast-type"><Heading>Primero,<br/><i>café.</i></Heading><a class="pill" href={destination}>Conoce la barra <span aria-hidden="true">↗</span></a></div>
+    <div class="arch"><DemoArt kind="latte" /></div>
+    <svg class="bean" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="m50 2 8 8 11-5 5 11 12 0 0 13 10 6-5 11 7 9-9 8 2 12-12 3-3 12-12-1-8 9-9-7-12 4-5-11-13-1 1-13-11-6 5-11-6-10 10-7-1-12 12-3 4-11 11 2z"/><g fill="none" stroke="#263783" stroke-width="3.2" transform="rotate(28 50 50)"><ellipse cx="50" cy="50" rx="16" ry="23"/><path d="M51 28c-12 15 10 25-2 44"/></g></svg>
+  </div>}
+  {id === 'mesa' && <div class="cover trattoria">
+
+    <div class="tabletop">
+      <div class="restaurant-photo"><DemoArt kind="pasta" /></div>
+      <div class="menu-paper"><span class="menu-mark">COCINA DE TEMPORADA · PUEBLA</span><Heading>A la<br/><i>mesa.</i></Heading><a class="pill" href={path + "#carta"}>Ver la carta <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="dish-caption"><span>Especial de la casa</span><b>Farfalle al pesto</b></div>
+  </div>}
+  {id === 'servicios' && <div class="cover studio">
+
+    <div class="wordmark"><Heading>NORTE</Heading><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M9 51 51 9M12 9h39v39" fill="none" stroke="currentColor" stroke-width="7"/></svg></div>
+    <div class="building"><DemoArt kind="patio" /></div>
+    <div class="project-line"><div><span>Obra seleccionada</span><b>Casa Patio</b></div><a class="pill" href={destination}>Ver proyectos <span aria-hidden="true">↗</span></a></div>
+  </div>}
+  {full && <section id="coleccion" class="collection">
+    <header><h2>{id === 'cafe' ? 'En la barra.' : id === 'mesa' ? 'De la cocina.' : 'Obra seleccionada.'}</h2></header>
+    <fieldset><legend>{site.action}</legend>
+      <div class="choices">{site.entries.map((entry, i) => <label><input type="radio" name="seleccion" value={i} checked={i===0} aria-controls={'ficha-'+i}/><span>{entry.label}</span></label>)}</div>
+      {site.entries.map((entry, i) => <article id={'ficha-'+i} class="entry">
+        <div class="sample"><DemoArt kind={art[id][i]} /></div>
+        <div><h3>{entry.title}</h3><strong>{entry.detail}</strong><p>{entry.note}</p><dl>{entry.facts.map(([label,value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}</dl></div>
+      </article>)}
+    </fieldset>
+  </section>}
+  {full && <SectorJourney id={id} />}
+</div>
+<style>
+  .concept { position:relative; container-type:inline-size; height:100%; width:100%; font-family:Arial,Helvetica,sans-serif; color:var(--ink); background:var(--paper); }
+  .concept * { box-sizing:border-box; }
+  .concept :is(h1,h2,h3,p,fieldset,legend) { margin:0; padding:0; border:0; }
+  .cover { position:relative; isolation:isolate; overflow:hidden; height:100%; }
+  .bar { position:absolute; z-index:2; inset:0 5% auto; height:14%; display:flex; justify-content:space-between; align-items:center; gap:1em; border-bottom:1px solid currentColor; }
+  .bar>span,.collection header>span,.index,.project-line div>span,.dish-caption span { font:600 clamp(10px,1.65cqi,14px)/1.2 ui-monospace,monospace; letter-spacing:.045em; }
+
+  .pill { width:fit-content; display:inline-flex; gap:.85em; align-items:center; justify-content:center; min-height:44px; padding:.65em 1.05em; background:var(--ink); color:var(--paper); border:1px solid var(--ink); text-decoration:none; font:600 clamp(12px,2cqi,18px)/1.1 Arial,sans-serif; }
+  .pill:hover { background:var(--paper); color:var(--ink); }
+  .concept a:focus-visible,.choices input:focus-visible + span { outline:3px solid currentColor; outline-offset:3px; }
+  .cafe { --ink:#233486; --paper:#fff0c9; --accent:#ff996b; }
+  .roaster { background:var(--paper); }
+  .coffee-brand { font:900 clamp(19px,4.4cqi,50px)/1 Georgia,serif; letter-spacing:-.09em; }
+  .roast-type { position:absolute; z-index:1; top:23%; left:5%; bottom:9%; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:4cqi; }
+  .roast-type :is(h1,h2) { font:600 clamp(31px,8.5cqi,96px)/.85 Georgia,serif; letter-spacing:-.085em; }
+  .roast-type i { font-size:1.25em; font-weight:400; }
+  .cafe .pill { border-radius:5em; }
+  .arch { position:absolute; right:4%; top:16%; bottom:5%; width:50%; border-radius:48% 48% 3px 3px; overflow:hidden; background:var(--accent); }
+
+  .bean { position:absolute; width:15%; right:2%; top:16%; color:var(--accent); transform:rotate(12deg); }
+  .mesa { --ink:#661a26; --paper:#fff0d7; --accent:#e7bfa0; }
+  .trattoria { background:var(--ink); color:var(--paper); }
+  .mesa .bar { border:0; }
+  .mesa .bar strong { font:italic 700 clamp(17px,3.6cqi,45px)/1 Georgia,serif; letter-spacing:-.06em; }
+  .tabletop { position:absolute; inset:14% 0 14%; overflow:hidden; isolation:isolate; background:var(--ink); }
+  .restaurant-photo { position:absolute; inset:0 0 0 48%; }
+
+  .menu-paper { position:absolute; z-index:1; inset:7% auto 7% 7%; width:55%; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:2cqi; color:var(--paper); }
+  .menu-mark { font:600 clamp(8px,1.45cqi,13px)/1.4 ui-monospace,monospace; letter-spacing:.12em; }
+  .menu-paper :is(h1,h2) { font:500 clamp(32px,8.5cqi,96px)/.82 Georgia,serif; letter-spacing:-.075em; }
+  .mesa .pill { background:var(--paper); color:var(--ink); border-color:var(--paper); padding:.65em 1.05em; }
+  .mesa .pill:hover { background:transparent; color:var(--paper); }
+  .dish-caption { position:absolute; inset:auto 5% 0; height:14%; display:flex; justify-content:space-between; gap:1em; align-items:center; }
+  .dish-caption b { font:italic 500 clamp(17px,3.4cqi,40px)/1 Georgia,serif; }
+  .servicios { --ink:#172520; --paper:#f2f3ed; --accent:#d4f76e; }
+  .servicios .bar { height:10%; }
+  .servicios .bar strong { font:600 clamp(11px,2cqi,19px)/1 Arial,sans-serif; }
+  .wordmark { position:absolute; inset:11% 5% auto; height:20%; display:flex; justify-content:space-between; align-items:center; }
+  .wordmark :is(h1,h2) { font:900 min(13cqi,15svh)/.8 'Helvetica Neue',Arial,sans-serif; letter-spacing:-.092em; }
+  .wordmark svg { width:11%; height:auto; }
+  .building { position:absolute; inset:34% 5% 14%; }
+
+  .project-line { position:absolute; inset:auto 5% 0; height:14%; display:flex; justify-content:space-between; align-items:center; gap:1em; }
+  .project-line div { display:grid; gap:.2em; }
+  .project-line b { font:600 clamp(18px,4cqi,46px)/1 Arial,sans-serif; letter-spacing:-.055em; }
+  .servicios .pill { background:var(--accent); color:var(--ink); border:0; }
+  .servicios .pill:hover { color:var(--paper); background:var(--ink); }
+  .full { height:auto; }
+  .full { --cover-height:clamp(520px,78svh,880px); }
+  .full .cover { height:var(--cover-height); }
+  .full .bar { height:calc(var(--cover-height) * .14); }
+  .full.servicios .bar { height:calc(var(--cover-height) * .1); }
+  .mesa .bar { color:var(--paper); }
+  .bar nav { display:flex; align-items:center; gap:clamp(8px,2cqi,28px); }
+  .bar a { display:inline-flex; align-items:center; min-height:44px; font:600 clamp(12px,1.8cqi,18px)/1 Arial,sans-serif; color:inherit; text-decoration:none; }
+  .bar a:hover { text-decoration:underline; text-underline-offset:.3em; }
+  @media(max-width:620px) { .full { --cover-height:clamp(390px,94vw,560px); } }
+  .collection { padding:clamp(28px,6cqi,88px) 5%; }
+  .collection h2 { margin:.25em 0 .55em; font:500 clamp(36px,6cqi,86px)/.95 Georgia,serif; letter-spacing:-.06em; }
+  .servicios .collection :is(h2,h3) { font-family:Arial,sans-serif; font-weight:600; }
+  .collection legend { font-size:1rem; }
+  .choices { display:flex; gap:.4em; margin:.7em 0 1.4em; }
+  .choices label { position:relative; cursor:pointer; }
+  .choices input { position:absolute; opacity:0; width:1px; height:1px; }
+  .choices span { display:inline-flex; align-items:center; padding:.6em 1.1em; border:1px solid; min-height:44px; font-size:1rem; }
+  .cafe .choices span { border-radius:5em; }
+  .choices input:checked + span { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  .entry { display:none; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); align-items:center; gap:6%; padding-block:3%; border-block:1px solid; }
+  fieldset:has(input[value="0"]:checked) #ficha-0,fieldset:has(input[value="1"]:checked) #ficha-1 { display:grid; }
+  .entry .sample { aspect-ratio:1.65; height:auto; }
+  .entry h3 { margin:.3em 0; font:500 clamp(32px,5cqi,70px)/1 Georgia,serif; letter-spacing:-.06em; }
+  .entry p { max-width:43ch; margin-top:1em; font:400 clamp(16px,1.5cqi,21px)/1.55 Arial,sans-serif; }
+  .entry dl { margin:1.3em 0 0; display:flex; flex-wrap:wrap; gap:.8em 2em; border-top:1px solid; padding-top:1em; }
+  .entry dt { font:600 12px/1.4 ui-monospace,monospace; }
+  .entry dd { margin:.2em 0 0; font:500 clamp(16px,2cqi,25px)/1.2 Georgia,serif; }
+  .cafe .collection { color:var(--paper); background:var(--ink); }
+  .cafe .choices input:checked + span { background:var(--paper); color:var(--ink); }
+  .cafe .entry .sample { border-radius:32% 32% 0 0; }
+  .mesa .entry { border-block:4px double; }
+  .mesa .entry .sample { order:1; }
+  .servicios .entry dd { font-family:Arial,sans-serif; }
+  @container(max-width:620px) {
+    .mesa .entry .sample { order:0; }
+    .project-line { min-height:46px; }
+    .entry { grid-template-columns:1fr; gap:20px; padding:18px 0 24px; }
+    .full .menu-paper { width:46%; }
+  }
+  @container(max-width:380px) {
+    .menu-paper { gap:0; }
+    .menu-mark { display:none; }
+    .project-line div>span { letter-spacing:0; }
+  }
+</style>

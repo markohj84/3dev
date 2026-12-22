@@ -1,34 +1,127 @@
 ---
+import { ArrowUp, Check, Copy } from '@lucide/astro';
 const year = new Date().getFullYear();
 ---
 <footer class="footer">
   <div class="container">
-    <div class="footer-top"><a class="footer-logo" href="/" aria-label="3dev, inicio">3<span>/</span>dev</a><p>Un estudio de diseño y tecnología.<br />Puebla, México. Trabajando sin fronteras.</p><a class="footer-email" href="mailto:contacto@3dev.mx">contacto@3dev.mx <span aria-hidden="true">↗</span></a></div>
-    <div class="footer-bottom"><span>© {year} 3dev · brand · product · ai</span><nav aria-label="Pie de página"><a href="/web">Web</a><a href="/casos">Proyectos</a><a href="/capacidades">Capacidades</a><a href="/#por-que">Estudio</a><a href="/contacto">Contacto</a></nav><span class="status"><i aria-hidden="true"></i> currently building</span><span>puebla / <time id="puebla-time">UTC−6</time></span></div>
+    <div class="footer-top">
+      <div class="identity">
+        <a class="footer-logo" href="/" aria-label="3dev, inicio">3<span>/</span>dev</a>
+        <p class="location">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path id="hour-hand" d="M12 12V7"/>
+            <path id="minute-hand" d="M12 12V5"/>
+          </svg>
+          Puebla, México <time id="puebla-time"></time>
+        </p>
+      </div>
+      <nav aria-label="Pie de página">
+        <h2>Explorar</h2>
+        <div class="links">
+          <a href="/web">Web</a>
+          <a href="/#demos">Productos</a>
+          <a href="/capacidades">Capacidades</a>
+          <a href="/#proceso">Proceso</a>
+          <a href="/#por-que">Estudio</a>
+          <a href="/contacto">Contacto</a>
+        </div>
+      </nav>
+      <div class="contact">
+        <h2>Escríbenos</h2>
+        <div class="address">
+          <a href="mailto:contacto@3dev.mx" id="footer-email">contacto@3dev.mx</a>
+          <button hidden type="button" id="copy-email" aria-label="Copiar correo" title="Copiar correo">
+            <Copy size={17} aria-hidden="true" class="copy"/>
+            <Check size={19} aria-hidden="true" class="check"/>
+          </button>
+          <span class="feedback" role="status"></span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {year} 3dev</span>
+      <a href="#main-content">Volver arriba <ArrowUp size={16} aria-hidden="true"/></a>
+    </div>
   </div>
 </footer>
 <script>
-  const clock = document.getElementById('puebla-time');
+  const clock = document.querySelector<HTMLTimeElement>('#puebla-time');
   if (clock) {
-    const format = new Intl.DateTimeFormat('es-MX', {timeZone:'America/Mexico_City', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
-    const update = () => { clock.textContent = format.format(new Date()); };
+    const format = new Intl.DateTimeFormat('es-MX', {
+      timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    });
+    const update = () => {
+      const value = format.format(new Date());
+      const [hours, minutes] = value.split(':').map(Number);
+      clock.dateTime = clock.textContent = value;
+      document.getElementById('hour-hand')?.setAttribute('transform', `rotate(${hours * 30 + minutes / 2} 12 12)`);
+      document.getElementById('minute-hand')?.setAttribute('transform', `rotate(${minutes * 6} 12 12)`);
+    };
     update();
-    window.setInterval(update, 60000);
+    const timer = window.setInterval(update, 60000);
+    document.addEventListener('astro:before-swap', () => clearInterval(timer), { once: true });
+  }
+
+  const copy = document.querySelector<HTMLButtonElement>('#copy-email');
+  const address = document.getElementById('footer-email')?.textContent;
+  const feedback = document.querySelector('.footer .feedback');
+  if (navigator.clipboard && copy && address && feedback) {
+    copy.hidden = false;
+    let reset: number;
+    copy.addEventListener('click', async () => {
+      clearTimeout(reset);
+      try {
+        await navigator.clipboard.writeText(address);
+        feedback.textContent = 'Correo copiado';
+        copy.setAttribute('data-copied', '');
+      } catch {
+        feedback.textContent = 'Selecciona el correo para copiarlo';
+      }
+      reset = window.setTimeout(() => {
+        feedback.textContent = '';
+        copy.removeAttribute('data-copied');
+      }, 2500);
+    });
   }
 </script>
 <style>
-  .footer { background: var(--surface-bg); color: var(--text-primary); padding-block: var(--s-16) var(--s-6); }
-  .footer-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-8); padding-bottom: var(--s-12); }
-  .footer-logo { font: 500 clamp(36px,5vw,64px)/1 var(--font-mono); letter-spacing: -0.09em; }
-  .footer-logo span { color: var(--accent-default); }
-  .footer-top p { font-size: 13px; line-height: 1.7; color: var(--text-secondary); }
-  .footer-email { min-height: 44px; display: flex; align-items: center; gap: var(--s-6); font: 12px/1.5 var(--font-mono); }
-  .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-6); border-top: 1px solid var(--border-default); padding-top: var(--s-5); font: 10px/1.6 var(--font-mono); color: var(--text-secondary); }
-  nav { display: flex; flex-wrap: wrap; gap: var(--s-5); }
-  nav a { display: flex; align-items: center; min-height: 44px; transition: color var(--m-fast) var(--ease-out); }
-  a:hover { color: var(--accent-default); }
-  .status { display: flex; align-items: center; gap: var(--s-2); }
-  .status i { background: var(--accent-default); width: 5px; height: 5px; border-radius: var(--r-full); }
-  @media (max-width: 63.99rem) { .footer-bottom { flex-wrap: wrap; } }
-  @media (max-width: 47.99rem) { .footer-top,.footer-bottom { flex-direction: column; align-items: start; } .footer-top { gap: var(--s-6); padding-bottom: var(--s-8); } .footer-bottom { gap: var(--s-3); } .footer { padding-top: var(--s-12); } }
+  .footer { background:var(--surface-bg); color:var(--text-primary); padding-block:var(--s-16) calc(var(--s-5) + env(safe-area-inset-bottom)); }
+  .footer-top { display:grid; grid-template-columns:1fr 1fr auto; gap:var(--grid-gap); padding-bottom:var(--s-12); }
+  .footer-logo { display:inline-block; font:600 clamp(42px,4.8vw,60px)/1 var(--font-mono); letter-spacing:-.08em; }
+  .footer-logo span, .location svg, h2, a:hover, button:hover, button[data-copied], .feedback { color:var(--accent-default); }
+  .location, .address, .footer-bottom, .footer-bottom a { display:flex; align-items:center; gap:var(--s-2); }
+  .location { margin-top:var(--s-5); color:var(--text-secondary); font:14px/1.4 var(--font-sans); }
+  time, .footer-bottom, .feedback { font:12px/1.5 var(--font-mono); }
+  h2 { font:500 12px/1.5 var(--font-mono); margin-bottom:var(--s-3); }
+  .links { display:grid; grid-template-rows:repeat(3,auto); grid-auto-flow:column; font-size:15px; column-gap:var(--s-4); }
+  .links a, .address a { display:flex; align-items:center; min-height:44px; justify-self:start; }
+  .address { position:relative; font:500 clamp(20px,2vw,26px)/1.2 var(--font-sans); letter-spacing:-.035em; }
+  button { width:44px; height:44px; cursor:pointer; color:var(--text-secondary); border:1px solid var(--border-default); border-radius:var(--r-sm); }
+  button:not([hidden]) { display:grid; place-items:center; }
+  button:hover { border-color:currentColor; }
+  button:not([data-copied]) :global(.check), button[data-copied] :global(.copy) { display:none; }
+  .feedback { position:absolute; top:100%; left:0; letter-spacing:0; }
+  .footer-bottom { border-top:1px solid var(--border-default); padding-top:var(--s-4); justify-content:space-between; color:var(--text-secondary); padding-right:var(--s-20); }
+  .footer-bottom a { min-height:44px; }
+  @media(prefers-reduced-motion:no-preference) {
+    a, button { transition:color var(--m-fast) var(--ease-out), border-color var(--m-fast) var(--ease-out); }
+    .footer-bottom svg { transition:transform var(--m-fast) var(--ease-out); }
+    .footer-bottom a:hover svg { transform:translateY(-3px); }
+  }
+  @media(max-width:50rem) {
+    .footer { padding-top:var(--s-10); }
+    .footer-top { grid-template-columns:1fr; gap:var(--s-8); padding-bottom:var(--s-6); }
+    .identity { display:flex; align-items:center; justify-content:space-between; gap:var(--s-3); flex-wrap:wrap; }
+    .location { margin:0; font-size:13px; }
+    .contact { grid-row:2; }
+    .address { font-size:clamp(22px,6.5vw,27px); }
+    h2 { margin-bottom:var(--s-1); }
+    .links { grid-template-columns:1fr 1fr; }
+  }
+  @media(max-width:22rem) {
+    .footer-logo { font-size:34px; }
+    .location { gap:var(--s-1); }
+    .footer-bottom { font-size:11px; }
+  }
 </style>

@@ -27,7 +27,7 @@ solutionBlocks:
   - tag: "lealtad/"
     title: Dar motivos para volver
     desc: Herramientas de lealtad integradas en la propuesta de valor del ecosistema.
-draft: false
+draft: true
 ---
 
 Material visual de la página para negocios de Las Cholulas, captura de julio de 2026.

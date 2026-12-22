@@ -1,0 +1,378 @@
+---
+import { ArrowRight, Plus, Minus, RotateCcw, PanelsTopLeft, Smartphone, BotMessageSquare, Clock3, Utensils } from '@lucide/astro';
+import { productSteps } from '../../lib/productSteps';
+import { sites } from '../../lib/sectorSites';
+import ProductScene from './ProductScene.astro';
+
+const icons = [PanelsTopLeft, Smartphone, BotMessageSquare];
+const menu = [
+  { name:'Farfalle al pesto', price:185 },
+  { name:'Pastel de cacao', price:95 },
+];
+---
+<section class="examples container" id="demos" aria-labelledby="products-title" data-active="web">
+  <header>
+    <h2 id="products-title">Productos en acción<span>.</span></h2>
+    <div class="caption">
+      <p>Demo interactiva · {sites.mesa.name}</p>
+      <button type="button" class="rotation" hidden>Pausar</button>
+    </div>
+  </header>
+  <nav aria-label="Demos de productos">
+    {productSteps.map(({id,label},i) => {
+      const Icon = icons[i];
+      return <a href={'#'+id} id={id} data-stage={id} aria-current={i===0 ? 'step' : undefined}>
+        <Icon size={22} stroke-width={1.6} aria-hidden="true"/>
+        <span>{label}</span>
+        <span class="progress" aria-hidden="true"></span>
+        <ArrowRight class="indicator" size={18} aria-hidden="true"/>
+      </a>
+    })}
+  </nav>
+  <div class="journey">
+    <div class="stage" aria-hidden="true">
+      <ProductScene name={sites.mesa.name} menu={menu}/>
+    </div>
+    <div class="narrative">
+      {productSteps.map((step,i) =>
+        <section data-panel={step.id} hidden={i!==0} aria-label={step.label}>
+          <h3>{step.title}</h3>
+          <p class="intro">{step.description}</p>
+          <div class="demo">
+            {step.id==='web' && <div class="site">
+              <details name="restaurant" data-page="menu">
+                <summary><Utensils size={18} aria-hidden="true"/>Ver la carta</summary>
+                {menu.map(item=><p>{item.name}<span>${item.price}</span></p>)}
+              </details>
+              <details name="restaurant" data-page="hours">
+                <summary><Clock3 size={18} aria-hidden="true"/>Consultar horario</summary>
+                <p>Servicio de cocina <span>13:00 – 21:00</span></p>
+              </details>
+            </div>}
+            {step.id==='app' && <>
+              {menu.map(item => <div class="dish" data-price={item.price}>
+                <strong>{item.name} <small>${item.price}</small></strong>
+                <div class="stepper">
+                  <button type="button" aria-label={'Quitar '+item.name} disabled data-change="-1"><Minus size={16} aria-hidden="true" /></button>
+                  <span>0</span>
+                  <button type="button" aria-label={'Agregar '+item.name} data-change="1"><Plus size={16} aria-hidden="true" /></button>
+                </div>
+              </div>)}
+              <div class="bill">
+                <output aria-live="polite">Total $0 MXN</output>
+                <button type="button" class="reset" disabled><RotateCcw size={15} aria-hidden="true" /> Vaciar</button>
+              </div>
+            </>}
+            {step.id==='ai' && <div class="conversation">
+              <p tabindex="-1" class="reply">¿Para cuántas personas quieres reservar hoy?</p>
+              <div class="responses">
+                {[2,3,4].map(n=><button type="button" data-guests={n}>{n} personas</button>)}
+              </div>
+              <div class="responses" hidden>
+                {['14:00','17:00','20:00'].map(time=><button type="button" data-time={time}>{time}</button>)}
+              </div>
+              <button type="button" class="again" hidden><RotateCcw size={16} aria-hidden="true" /> Volver a empezar</button>
+            </div>}
+          </div>
+          <div class="actions">
+            <a class="next" href={'#'+productSteps[(i+1)%productSteps.length].id}>
+              {['Probar la app','Probar el asistente','Volver al sitio'][i]} <ArrowRight size={17} aria-hidden="true"/>
+            </a>
+            <a href={step.link}>{step.action} ↗</a>
+          </div>
+        </section>
+      )}
+    </div>
+  </div>
+  <noscript>Activa JavaScript para probar los pedidos y las reservas.</noscript>
+</section>
+<script>
+  for (const examples of document.querySelectorAll<HTMLElement>('.examples')) {
+    const steps = Array.from(examples.querySelectorAll<HTMLAnchorElement>('[data-stage]'));
+    const views = examples.querySelectorAll<HTMLElement>('[data-panel]');
+    const graphic = examples.querySelector<HTMLElement>('.stage')!;
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    const rotation = examples.querySelector<HTMLButtonElement>('.rotation')!;
+    const journey = examples.querySelector<HTMLElement>('.journey')!;
+    const pulse = graphic.querySelector<SVGGElement>('.route')!;
+    const nav = examples.querySelector('nav')!;
+    let visible = false;
+    let paused = false;
+    let interacting = false;
+
+    // The underline is also the timer. Only a completed pass advances a demo.
+    function sync() {
+      const live = visible && motion.matches && !paused && !document.hidden;
+      rotation.hidden = !motion.matches;
+      const label = paused || interacting ? 'Reanudar' : 'Pausar';
+      if (rotation.textContent !== label) rotation.textContent = label;
+      examples.toggleAttribute('data-flow',live);
+      examples.toggleAttribute('data-rotate',live && !interacting);
+      if (!live) pulse.getAnimations().forEach(animation => animation.cancel());
+    }
+    function signal() {
+      if (!examples.hasAttribute('data-flow')) return;
+      pulse.getAnimations().forEach(animation => animation.cancel());
+      pulse.animate([{strokeDashoffset: '15'}, {strokeDashoffset: '-102'}], {duration:650});
+    }
+    function show(current:HTMLAnchorElement) {
+      examples.dataset.active = current.id;
+      for (const link of steps) {
+        if (link === current) link.setAttribute('aria-current','step');
+        else link.removeAttribute('aria-current');
+      }
+      for (const view of views) view.hidden = view.dataset.panel !== current.id;
+    }
+    nav.addEventListener('animationend', event => {
+      if (!(event.target instanceof HTMLElement) || !event.target.matches('.progress') ||
+          !examples.hasAttribute('data-rotate')) return;
+      const index = steps.findIndex(link => link.id === examples.dataset.active);
+      if (steps[index].contains(event.target)) show(steps[(index+1)%steps.length]);
+    });
+
+    // Automatic changes never move focus, scroll the page or add history entries.
+    function selectStep(event?:HashChangeEvent) {
+      const current = steps.find(step => step.id === location.hash.slice(1));
+      if (!current) return;
+      show(current);
+      if (event) {
+        hold();
+        current.focus({preventScroll:true});
+        signal();
+      }
+    }
+    selectStep();
+    window.addEventListener('hashchange',selectStep);
+    function hold() {
+      interacting = true;
+      sync();
+    }
+    examples.addEventListener('pointerdown',event => {
+      if (event.target instanceof Element && event.target.closest('.demo,.actions')) hold();
+    });
+    examples.addEventListener('click',event => {
+      if (!(event.target instanceof Element) || rotation.contains(event.target)) return;
+      const control = event.target.closest('a,button,summary');
+      if (!control) return;
+      hold();
+      // A previous automatic advance can leave a matching hash in the address bar.
+      if (control.getAttribute('href') === location.hash) {
+        selectStep();
+        signal();
+      }
+    });
+    examples.addEventListener('focusin',event => {
+      if (event.target !== rotation && (visible || !nav.contains(event.target as Node))) hold();
+    });
+    rotation.onclick = () => {
+      paused = !paused && !interacting;
+      interacting = false;
+      sync();
+    };
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target !== journey) continue;
+        visible = entry.intersectionRatio >= .35;
+        if (!entry.isIntersecting && !examples.contains(document.activeElement)) interacting = false;
+        sync();
+      }
+    }, {threshold:[0,.35]});
+    observer.observe(journey);
+    sync();
+    motion.addEventListener('change',sync);
+    document.addEventListener('visibilitychange',sync);
+    document.addEventListener('astro:before-swap', () => {
+      observer.disconnect();
+      motion.removeEventListener('change',sync);
+      document.removeEventListener('visibilitychange',sync);
+      window.removeEventListener('hashchange',selectStep);
+    }, {once:true});
+
+    for (const details of examples.querySelectorAll('details')) {
+      details.ontoggle = () => {
+        graphic.dataset.page = examples.querySelector<HTMLElement>('details[open]')?.dataset.page ?? 'home';
+        if (details.open) signal();
+      };
+    }
+    const reset = examples.querySelector<HTMLButtonElement>('.reset')!;
+    const total = examples.querySelector('output')!;
+    const dishes = Array.from(examples.querySelectorAll<HTMLElement>('.dish'), row => ({
+      price: Number(row.dataset.price), count: 0,
+      quantity: row.querySelector<HTMLElement>('.stepper span')!,
+      buttons: row.querySelectorAll<HTMLButtonElement>('[data-change]'),
+    }));
+    const quantities = graphic.querySelectorAll('[data-quantity]');
+    const receipt = graphic.querySelector('[data-sum]')!;
+    function updateBill() {
+      let sum = 0, count = 0;
+      for (const dish of dishes) {
+        dish.quantity.textContent = String(dish.count);
+        dish.buttons[0].disabled = dish.count === 0;
+        dish.buttons[1].disabled = dish.count === 9;
+        sum += dish.price * dish.count;
+        count += dish.count;
+      }
+      quantities.forEach((node,i) => node.textContent = String(dishes[i].count));
+      receipt.textContent = '$' + sum;
+      graphic.toggleAttribute('data-filled',count>0);
+      signal();
+      reset.disabled = !count;
+      total.textContent = (count ? count + (count===1 ? ' plato · ' : ' platos · ') : 'Total ') + '$' + sum + ' MXN';
+    }
+    for (const dish of dishes) {
+      for (const button of dish.buttons) {
+        button.onclick = () => {
+          dish.count += Number(button.dataset.change);
+          updateBill();
+          if (button.disabled) dish.buttons[dish.count ? 0 : 1].focus({preventScroll:true});
+        };
+      }
+    }
+    reset.onclick = () => {
+      dishes.forEach(dish => dish.count = 0);
+      updateBill();
+      dishes[0].buttons[1].focus({preventScroll:true});
+    };
+
+    const question = examples.querySelector<HTMLElement>('.reply')!;
+    const greeting = question.textContent!;
+    const booking = graphic.querySelector('[data-booking]')!;
+    const [guests, times] = Array.from(examples.querySelectorAll<HTMLElement>('.responses'));
+    const again = examples.querySelector<HTMLButtonElement>('.again')!;
+    let party = '';
+    function reply(text: string, step: number, time = '') {
+      guests.hidden = step !== 0;
+      times.hidden = step !== 1;
+      again.hidden = step === 0;
+      graphic.dataset.bookingStep = String(step);
+      booking.textContent = step === 0 ? 'Agenda' : step === 1 ? party + ' personas' : time;
+      signal();
+      question.textContent = text;
+      question.focus({preventScroll:true});
+    }
+    for (const choice of guests.querySelectorAll('button')) {
+      choice.onclick = () => {
+        party = choice.dataset.guests!;
+        reply('Tengo mesa para ' + party + '. ¿Qué hora prefieres?',1);
+      };
+    }
+    for (const choice of times.querySelectorAll('button')) {
+      choice.onclick = () => reply('Reserva simulada para ' + party + ' personas a las ' + choice.dataset.time + '. No se apartó ninguna mesa.',2,choice.dataset.time);
+    }
+    again.onclick = () => reply(greeting,0);
+  }
+</script>
+<style>
+  .examples { padding-block:clamp(44px,5vw,76px); scroll-margin-top:var(--nav-height); }
+  [data-active=web],[data-stage=web] { --tone:var(--accent-brand); }
+  [data-active=app],[data-stage=app] { --tone:var(--accent-product); }
+  [data-active=ai],[data-stage=ai] { --tone:var(--focus-ring); }
+  header,nav,nav a,.actions,.actions a,.bill,.stepper,.reset,.again,.responses,summary,details p { display:flex; align-items:center; }
+  header,.bill,details p { justify-content:space-between; }
+  h2 { font:var(--type-section); letter-spacing:-.045em; }
+  h2 span { color:var(--focus-ring); }
+  .caption { display:flex; align-items:center; gap:var(--s-4); }
+  .rotation { min-height:44px; min-width:9ch; text-align:right; font:12px var(--font-mono); color:var(--text-secondary); text-decoration:underline; text-underline-offset:4px; }
+  .rotation:hover { color:var(--focus-ring); }
+  header p { font:12px/1.5 var(--font-mono); color:var(--text-secondary); }
+  nav { gap:var(--grid-gap); margin-block:var(--s-6) var(--s-8); }
+  nav a {
+    position:relative; flex:1; gap:var(--s-3); min-height:64px; font:500 clamp(16px,1.45vw,19px) var(--font-sans);
+    border-bottom:1px solid var(--border-default); color:var(--text-secondary);
+    scroll-margin-top:calc(var(--nav-height) + clamp(105px,10vw,150px));
+    transition:color var(--m-fast),border-color var(--m-fast);
+  }
+  nav a :global(svg) { color:var(--tone); }
+  nav a :global(.indicator) { margin-left:auto; rotate:90deg; opacity:0; }
+  nav a[aria-current] { color:var(--text-primary); border-color:var(--tone); box-shadow:0 1px var(--tone); }
+  nav a[aria-current] :global(.indicator) { opacity:1; }
+  .progress { position:absolute; inset:auto 0 -2px; height:3px; background:var(--tone); transform-origin:left; transform:scaleX(0); }
+  @media(prefers-reduced-motion:no-preference) {
+    [data-rotate] nav a[aria-current] { border-color:color-mix(in srgb,var(--tone) 44%,transparent); box-shadow:none; }
+    [data-rotate] nav a[aria-current] .progress { animation:advance 8s linear forwards; }
+    @keyframes advance { to { transform:scaleX(1); } }
+    .stage { transition:color var(--m-base) var(--ease-out); }
+    [data-panel]:not([hidden]) { animation:enter var(--m-base) var(--ease-out); }
+    @keyframes enter { from { opacity:.2; transform:translateY(4px); } }
+  }
+  nav a:hover, nav a:hover :global(svg) { color:var(--focus-ring); border-color:currentColor; }
+  .journey { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:6%; align-items:center; }
+  .stage { position:relative; color:var(--tone); isolation:isolate; }
+  .stage::before {
+    content:""; position:absolute; inset:-4% 0; z-index:-1; opacity:.24;
+    background:radial-gradient(circle,currentColor .8px,transparent 1.2px) center/24px 24px;
+    mask-image:radial-gradient(ellipse 62% 60%,black 35%,transparent);
+  }
+  .stage::after {
+    content:""; position:absolute; inset:0; z-index:-1; opacity:.1;
+    background:radial-gradient(ellipse 64% 44% at 50% 63%,currentColor,transparent);
+  }
+  .narrative { max-width:480px; container-type:inline-size; display:grid; grid-template-columns:minmax(0,1fr); }
+  /* Reserve the tallest panel so auto-rotation cannot move the next section. */
+  [data-panel] { grid-area:1/1; }
+  .narrative [data-panel][hidden] { display:block; visibility:hidden; }
+  h3 { font:var(--type-subhead); letter-spacing:-.035em; }
+  .intro { font-size:16px; line-height:1.55; color:var(--text-secondary); margin:var(--s-3) 0 var(--s-5); max-width:44ch; }
+  .demo { min-height:156px; }
+  [data-panel=web] .demo { min-height:142px; }
+  @media(min-width:48rem) { .journey { min-height:390px; } }
+  .actions { flex-wrap:wrap; gap:var(--s-1) var(--s-6); margin-top:var(--s-4); }
+  .actions a,.reset,.again { min-height:44px; gap:var(--s-2); font:500 13px var(--font-sans); }
+  .actions a:hover,.reset:enabled:hover,.again:hover { color:var(--accent-default); }
+  .actions .next { padding-inline:var(--s-4); border-radius:var(--r-sm); background:var(--surface-brand); color:var(--text-on-brand); }
+  .actions .next:hover { background:var(--focus-ring); color:var(--text-on-brand); }
+  .next :global(svg) { transition:transform var(--m-fast) var(--ease-out); }
+  .next:hover :global(svg) { transform:translateX(3px); }
+  details,.dish,.bill,.conversation { border-top:1px solid var(--border-default); }
+  details:last-child { border-bottom:1px solid var(--border-default); }
+  summary { cursor:pointer; list-style:none; min-height:60px; font-weight:500; gap:var(--s-3); }
+  summary::-webkit-details-marker { display:none; }
+  summary :global(svg),details[open] summary { color:var(--tone); }
+  summary::after { content:''; margin-left:auto; width:14px; height:14px;
+    background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,
+               linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat; }
+  details[open] summary::after { background-size:100% 1.5px,0 0; }
+  summary:hover,details[open] summary:hover { color:var(--focus-ring); }
+  details p { margin-bottom:var(--s-2); font-size:14px; color:var(--text-secondary); }
+  details p:last-child { margin-bottom:var(--s-4); }
+  .dish { display:grid; grid-template-columns:1fr auto; align-items:center; gap:var(--s-2); min-height:65px; }
+  .dish strong { font-size:16px; font-weight:500; line-height:1.25; }
+  .dish small { color:var(--tone); margin-left:var(--s-2); }
+  .dish small,.stepper span,.bill { font:13px var(--font-mono); }
+  .stepper,.responses { gap:var(--s-2); }
+  .stepper button { width:44px; height:44px; display:grid; place-items:center; border-radius:var(--r-full); border:1px solid var(--border-default); }
+  button:disabled { opacity:.45; cursor:default; }
+  .bill { min-height:54px; }
+  .conversation { padding-top:var(--s-4); }
+  .reply { font-size:17px; margin-bottom:var(--s-5); line-height:1.45; }
+  .reply:focus-visible { outline-offset:var(--s-1); }
+  .responses button { flex:1; font-size:14px; min-height:44px; border:1px solid var(--border-default); border-radius:var(--r-sm); }
+  .responses button:hover,.stepper button:enabled:hover { color:var(--text-on-brand); background:var(--surface-brand); }
+  .again { color:var(--focus-ring); }
+  [hidden] { display:none; }
+  @container (max-width:400px) {
+    .dish small { display:block; margin:var(--s-1) 0 0; }
+    .actions { gap:0 var(--s-3); }
+    .actions a,.responses button { font-size:12px; }
+    .actions .next { padding-inline:var(--s-2); }
+    .stepper,.responses { gap:var(--s-1); }
+  }
+  @media(max-width:58rem) {
+    .journey { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); gap:4%; }
+  }
+  @media(max-width:47.99rem) {
+    .examples { padding-block:var(--s-8); }
+    header { display:block; }
+    .caption { justify-content:space-between; gap:var(--s-1); }
+    header p,.rotation { font-size:clamp(10px,2.85vw,11px); }
+    nav { margin-block:var(--s-1) var(--s-4); gap:var(--s-2); }
+    nav a { flex-direction:column; justify-content:center; gap:var(--s-1); font-size:clamp(12px,3.45vw,15px); scroll-margin-top:calc(var(--nav-height) + 12px); }
+    nav a :global(.indicator) { display:none; }
+    nav a[aria-current] { font-weight:600; }
+    .journey { grid-template-columns:minmax(0,1fr); gap:var(--s-4); max-width:480px; margin:auto; }
+    .stage { width:100%; max-width:410px; margin:auto; }
+    .intro { font-size:15px; margin:var(--s-2) 0 var(--s-4); }
+    .demo,[data-panel=web] .demo { min-height:0; }
+    summary { min-height:52px; }
+  }
+</style>

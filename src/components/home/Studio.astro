@@ -1,0 +1,145 @@
+---
+const houses = [
+  { x:54, height:.8, lit:1 },
+  { x:124, height:1.2, lit:0 },
+  { x:194, height:1.45, lit:2 },
+  { x:473, height:1, lit:1 },
+];
+---
+<section id="por-que" aria-labelledby="studio-title" class="container">
+  <figure>
+    <svg viewBox="0 0 600 360" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true">
+      <defs>
+        <linearGradient id="studio-sun" x2="0" y2="1">
+          <stop stop-color="var(--accent-brand)" stop-opacity=".7"/>
+          <stop offset="1" stop-color="var(--accent-brand)" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="studio-amber">
+          <stop stop-color="var(--accent-brand)" stop-opacity=".68"/>
+          <stop offset="1" stop-color="var(--accent-brand)" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="studio-stone" x2=".5" y2="1">
+          <stop stop-color="var(--accent-ai)" stop-opacity=".28"/>
+          <stop offset="1" stop-color="var(--surface-bg)"/>
+        </linearGradient>
+        <g id="studio-tower">
+          <path d="M-23 0v-148h5v-45h5v-24h26v24h5v45h5V0" fill="var(--surface-bg)"/>
+          <path d="M-23 0v-148h5v-45h5v-24h26v24h5v45h5V0" fill="url(#studio-stone)"/>
+          <path d="M-12 -217q0 -13 12 -19 12 6 12 19ZM0 -236v-15m-5 6H5M-17 -217h34M-21 -193h42M-25 -149h50M-25 -143h50M-27 -104h54M-27 -98h54M-24 -45h48"/>
+          <path d="M-6 -198v-8a6 6 0 0 1 12 0v8ZM-8 -157v-20a8 8 0 0 1 16 0v20ZM-10 -112v-14a10 10 0 0 1 20 0v14Z" fill="var(--surface-bg)"/>
+          <path d="M-14 -188v33M14 -188v33M-16 -137v26M16 -137v26M-17 -91v40M17 -91v40M-7 -56v-21a7 7 0 0 1 14 0v21ZM-12 0v-23a12 12 0 0 1 24 0" />
+        </g>
+        <g id="studio-house">
+          <path d="M0 0v-56h70V0" fill="var(--surface-bg)"/>
+          <path d="M0 -50h70M0 -29h70M8 0v-14a8 8 0 0 1 16 0V0m3 0v-14a8 8 0 0 1 16 0V0m3 0v-14a8 8 0 0 1 16 0V0"/>
+          {[11,30,49].map(x=><rect x={x} y="-44" width="10" height="10" fill="currentColor" fill-opacity=".3"/>)}
+        </g>
+      </defs>
+      <g class="sun">
+        <circle cx="180" cy="136" r="120" fill="url(#studio-amber)" stroke="none" opacity=".32"/>
+        <circle cx="180" cy="136" r="84" fill="url(#studio-sun)" stroke="var(--accent-brand)" stroke-opacity=".8"/>
+      </g>
+      <path d="M10 235 90 187 119 177 155 146 184 131 221 90 249 85 282 113 301 145 363 181 448 205 498 183 519 186 590 217V312H10Z" fill="var(--surface-bg)" stroke="none"/>
+      <g opacity=".65">
+        <path d="M10 235 90 187 119 177 155 146 184 131 221 90 249 85 282 113 301 145 363 181 448 205 498 183 519 186 590 217"/>
+        <path d="M184 131l31 -12 10 3 15 -15 14 12 4 -5 31 12M215 119l-22 29 -52 41M254 119l25 42 31 22M225 122l-15 35 -24 19"/>
+        <g stroke="var(--accent-brand)">
+          <path class="cloud" d="M32 140h94m-57 -10h28"/>
+          <path class="cloud high" d="M254 55h63m-39 -10h60"/>
+          <path class="cloud far" d="M491 119h79m-40 10h52"/>
+        </g>
+      </g>
+      <g class="birds" opacity="0" stroke="var(--text-primary)" stroke-width="2.6">
+        {[[64,84,1],[37,73,.78],[30,99,.64]].map(([x,y,size],i)=>
+          <g transform={'translate('+x+' '+y+') scale('+size+')'}>
+            <path class="wings" style={{animationDelay:-i*.3+'s'}} d="M-11 -6Q-3 -6 0 1Q3 -6 11 -6"/>
+          </g>
+        )}
+      </g>
+      <g transform="translate(368 312)">
+        <path d="M-66 0v-95h17v-37h10v-17q1 -41 39 -55 38 14 39 55v17h10v37h17V0" fill="var(--surface-bg)"/>
+        <path d="M-39 -149q1 -41 39 -55 38 14 39 55Z" fill="url(#studio-stone)"/>
+        <path d="M-46 -149h92M-41 -141h82M-8 -204v-16H8v16M0 -220v-20m-5 7H5M0 -204q-21 18 -21 55M0 -204q21 18 21 55M0 -204v55"/>
+        <path d="M-61 -79 -36 -92 -25 -108 0 -123 25 -108 36 -92 61 -79V0H-61Z" fill="url(#studio-stone)"/>
+        <path d="M-61 -73h122m-122 30h122M-21 0v-26a21 21 0 0 1 42 0V0M-46 -66v15M46 -66v15M-32 -66v15M32 -66v15M-16 -66v15M16 -66v15"/>
+        <circle class="rose" cy="-94" r="27" fill="url(#studio-amber)" stroke="none" opacity=".2"/>
+        <circle cy="-94" r="10"/><circle cy="-94" r="5" fill="var(--accent-brand)" stroke="none"/>
+        <use href="#studio-tower" x="-82"/><use href="#studio-tower" x="82"/>
+      </g>
+      {houses.map(({x,height,lit},i)=>
+        <g transform={'translate('+x+' 312) scale(1 '+height+')'}>
+          <use href="#studio-house"/>
+          <g class="window" opacity="0" stroke="none" style={{animationDelay:i*.65+'s'}}>
+            <circle cx={16+lit*19} cy="-39" r="14" fill="url(#studio-amber)"/>
+            <rect x={12+lit*19} y="-43" width="8" height="8" fill="var(--accent-brand)"/>
+          </g>
+        </g>
+      )}
+      <path d="M9 312H591M49 322H550M179 333H385" stroke-opacity=".66"/>
+      <path d="M28 312H571" stroke-dasharray="25 520" stroke-width="3" class="signal"/>
+    </svg>
+    <figcaption>Puebla, México</figcaption>
+  </figure>
+  <div class="copy">
+    <p class="label">El estudio</p>
+    <h2 id="studio-title">Desde <span>Puebla</span> trabajamos contigo.</h2>
+    <p>En 3dev hablas directamente con quienes diseñan tu marca, escriben el código y conectan la IA a tu negocio.</p>
+    <dl>
+      <div><dt>Un mismo equipo</dt><dd>Diseño y desarrollo se sientan contigo desde la primera conversación.</dd></div>
+      <div><dt>Avances que puedes probar</dt><dd>Revisas versiones que funcionan y decides con nosotros qué ajustar antes del lanzamiento.</dd></div>
+      <div><dt>Control sobre la IA</dt><dd>Tú decides qué tareas delegar y cuándo debe intervenir una persona.</dd></div>
+    </dl>
+  </div>
+</section>
+<script>
+  const skyline = document.querySelector('#por-que figure');
+  if (skyline) {
+    const observer = new IntersectionObserver(([entry]) => {
+      entry.target.toggleAttribute('data-in-view', entry.intersectionRatio >= .25);
+    }, { threshold:.25 });
+    observer.observe(skyline);
+    document.addEventListener('astro:before-swap', () => observer.disconnect(), { once:true });
+  }
+</script>
+<style>
+  section { display:grid; grid-template-columns:1.12fr 1fr; align-items:center; gap:8%; padding-block:clamp(52px,7vw,104px); }
+  .label,figcaption { font:12px/1.5 var(--font-mono); }
+  .label,h2 span,figure { color:var(--focus-ring); }
+  figcaption { color:var(--text-secondary); text-align:center; }
+  h2 { font:var(--type-section); letter-spacing:-.045em; max-width:17ch; margin-block:var(--s-3) var(--s-5); }
+  .copy>p:not(.label),dd { color:var(--text-secondary); line-height:1.55; }
+  dl { margin-top:var(--s-6); }
+  dl div { border-top:1px solid var(--border-sub); padding-block:var(--s-4); }
+  dt { font-size:17px; font-weight:600; letter-spacing:-.02em; }
+  dd { margin-top:var(--s-1); font-size:15px; }
+  .signal { stroke:var(--accent-brand); }
+  @media(prefers-reduced-motion:no-preference) {
+    figure[data-in-view] .sun { animation:puebla-sunset 16s ease-in-out infinite; }
+    figure[data-in-view] .cloud { animation:puebla-drift 10s ease-in-out infinite alternate; }
+    figure[data-in-view] .high { animation-duration:14s; }
+    figure[data-in-view] .far { animation-direction:alternate-reverse; }
+    figure[data-in-view] .birds { animation:puebla-flight 16s linear infinite; }
+    figure[data-in-view] .wings { animation:puebla-flap 1.1s ease-in-out infinite; }
+    figure[data-in-view] .window { animation:puebla-light 16s ease-in-out infinite; }
+    figure[data-in-view] .rose { animation:puebla-glow 8s ease-in-out infinite; }
+    @keyframes puebla-sunset { 50% { translate:0 23px; opacity:.68; } }
+    @keyframes puebla-drift { from { translate:-16px 0; } to { translate:12px 0; } }
+    @keyframes puebla-flight {
+      0% { translate:0 0; opacity:0; }
+      6% { opacity:.86; }
+      20% { translate:94px -24px; }
+      34% { opacity:.86; }
+      45%,100% { translate:218px -53px; opacity:0; }
+    }
+    @keyframes puebla-flap { 0%,80%,100% { scale:1 1; } 40% { scale:1 -.62; } }
+    @keyframes puebla-light { 0%,17%,84%,100% { opacity:0; } 23%,66% { opacity:.92; } }
+    @keyframes puebla-glow { 50% { opacity:.95; } }
+    section:is(:hover,:target) .signal { animation:street 2.4s ease-in-out both; }
+    @keyframes street { to { stroke-dashoffset:-545; } }
+  }
+  @media(max-width:47.99rem) {
+    section { grid-template-columns:1fr; gap:var(--s-6); }
+    figure { max-width:420px; width:100%; margin:auto; }
+    figcaption { display:none; }
+  }
+</style>

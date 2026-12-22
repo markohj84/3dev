@@ -1,0 +1,253 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import { diagnosticUrl } from '../lib/diagnostic';
+
+interface Props { expanded?: boolean }
+const {expanded=false} = Astro.props;
+const Heading = expanded ? 'h1' : 'h2';
+const Area = expanded ? 'h2' : 'h3';
+const areas = [
+  { id:'brand', name:'Brand', meaning:'Marca', intro:'Definimos cómo te reconocen tus clientes y cómo les hablas.',
+    items:[
+      ['Estrategia de marca','Identificamos a quién te diriges y qué te distingue de otras opciones.'],
+      ['Nombre y tono de voz','Damos nombre a tu producto y escribimos ejemplos de cómo comunicarlo.'],
+      ['Identidad visual','Diseñamos el logotipo y elegimos colores, tipografías y estilo gráfico.'],
+      ['Manual de marca','Preparamos reglas y plantillas para que tu equipo use la identidad en cualquier canal.'],
+    ] },
+  { id:'product', name:'Product', meaning:'Producto digital', intro:'Creamos sitios y aplicaciones donde tus clientes pueden comprar, reservar o pedir.',
+    items:[
+      ['Diseño de experiencia e interfaz','Dibujamos el recorrido de tus clientes y lo probamos con prototipos interactivos.'],
+      ['Sitios web y tiendas en línea','Desarrollamos desde una página de servicios hasta un catálogo con carrito y pagos.'],
+      ['Aplicaciones a medida','Creamos herramientas para gestionar pedidos, citas o tareas de tu equipo.'],
+      ['Integración de sistemas','Conectamos tu producto con inventarios, agendas y sistemas de ventas.'],
+    ] },
+  { id:'ai', name:'AI', meaning:'Inteligencia artificial', intro:'Conectamos asistentes a tus datos para responder consultas y resolver tareas.',
+    items:[
+      ['Agentes conversacionales','Diseñamos asistentes que responden con información de tu negocio y derivan casos a tu equipo.'],
+      ['Búsqueda en documentos','Organizamos tus fuentes para que el asistente encuentre respuestas en manuales, políticas y catálogos.'],
+      ['Automatización de tareas','Conectamos acciones como registrar solicitudes, consultar horarios y enviar recordatorios.'],
+      ['Evaluación y supervisión','Probamos respuestas, definimos permisos y acordamos qué acciones requieren aprobación humana.'],
+    ] },
+];
+---
+<section class="capabilities container" id="capacidades" aria-labelledby="cap-title">
+  <div class="head">
+    <div>
+      <p class="label">Capacidades</p>
+      <Heading id="cap-title">Marca, producto e IA<span>.</span></Heading>
+    </div>
+    {expanded && <a href="/#demos">Probar las demos <span aria-hidden="true">↗</span></a>}
+  </div>
+  <div class="areas">
+    {areas.map(({id,name,meaning,intro,items})=>
+      <article data-area={id} id={expanded ? id : undefined}>
+        <div class="identity">
+          <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            {id==='brand' && <>
+              <path d="M10 10H86V86H10Z" opacity=".6" stroke-width="1.5"/>
+              {[[10,10],[86,10],[10,86],[86,86]].map(([x,y])=>
+                <rect x={x-4} y={y-4} width="8" height="8" rx="1" fill="var(--surface-bg)"/>)}
+              <g transform="translate(48 48)">
+                <g class="symbol" stroke="none" fill="currentColor">
+                  {Array.from({length:8},(_,i)=>
+                    <path transform={'rotate('+i*45+')'} d="M0 -7C-5 -15 -4 -26 2 -32Q13 -33 20 -25C9 -24 4 -17 0 -7Z"/>)}
+                </g>
+              </g>
+            </>}
+            {id==='product' && <>
+              <rect x="5" y="12" width="79" height="63" rx="6" fill="currentColor" fill-opacity=".09"/>
+              <path d="M5 29V18Q5 12 11 12H78Q84 12 84 18V29Z" fill="currentColor" fill-opacity=".35"/>
+              <path d="M15 21h.1m7 0h.1m7 0h.1" stroke-width="3.5"/>
+              <rect class="tile" x="15" y="39" width="25" height="25" rx="2" fill="currentColor" stroke="none"/>
+              <path d="M50 41H73M50 49H64" stroke-width="3"/>
+              <g class="pointer" transform="translate(53 58)">
+                <path d="M0 0L35 12 20 18 14 34Z" fill="currentColor" stroke="var(--surface-bg)" stroke-width="6" paint-order="stroke"/>
+              </g>
+            </>}
+            {id==='ai' && <>
+              <path d="M48 14V26M12 45H9a5 5 0 0 0 -5 5v7a5 5 0 0 0 5 5h3M84 45h3a5 5 0 0 1 5 5v7a5 5 0 0 1 -5 5h-3"/>
+              <circle class="antenna" cx="48" cy="10" r="5" fill="currentColor"/>
+              <path d="M30 26H66Q84 26 84 44V58Q84 76 66 76H45L28 88V76Q12 75 12 58V44Q12 26 30 26Z" fill="currentColor" fill-opacity=".18"/>
+              <rect x="22" y="37" width="52" height="28" rx="14" fill="currentColor" stroke="none"/>
+              <path class="eyes" d="M38 47V55M58 47V55" stroke="var(--surface-bg)" stroke-width="5.5"/>
+            </>}
+          </svg>
+          <div><Area>{name}<span>/</span></Area><p>{meaning}</p></div>
+        </div>
+        <p class="intro">{intro}</p>
+        <ul>{items.map(([label,body])=>
+          <li>{expanded ?
+            <details><summary>{label}</summary><p>{body}</p></details> :
+            <span>{label}</span>}</li>
+        )}</ul>
+        {!expanded && <a href={'/capacidades#'+id}>Explorar {name} <span aria-hidden="true">↗</span></a>}
+      </article>
+    )}
+  </div>
+  <aside id="diagnostico" aria-labelledby="diagnostic-title">
+    <svg class="radar" viewBox="0 0 88 88" fill="none" stroke="currentColor" aria-hidden="true">
+      <g opacity=".65">
+        <circle cx="44" cy="44" r="37"/>
+        <circle cx="44" cy="44" r="25"/>
+        <circle cx="44" cy="44" r="13"/>
+        <path d="M44 3v82M3 44h82" stroke-dasharray="2 4"/>
+      </g>
+      <g class="scan">
+        <path d="M44 44V7a37 37 0 0 1 32.04 18.5Z" fill="currentColor" fill-opacity=".25" stroke="none"/>
+        <path d="M44 44 76.04 25.5" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <g stroke="none" fill="currentColor">
+        <circle cx="44" cy="44" r="3"/>
+        <circle cx="24" cy="29" r="3" fill="var(--accent-product)"/>
+        <circle cx="54" cy="61" r="3" fill="var(--accent-brand)"/>
+        <circle cx="67" cy="31" r="3.5"/>
+      </g>
+    </svg>
+    <div class="diagnostic-copy">
+      <p class="diagnostic-label">Diagnóstico de IA</p>
+      <Area id="diagnostic-title">¿Qué podrías automatizar con IA?</Area>
+      <p class="description">Responde 12 preguntas y te diremos por dónde empezar y cuánto podrías ahorrar.</p>
+    </div>
+    <div class="diagnostic-action">
+      <a href={diagnosticUrl} data-diagnostic>
+        Hacer el diagnóstico <ArrowRight size={19} aria-hidden="true" />
+      </a>
+      <small>Gratis · 3 min aprox.</small>
+    </div>
+  </aside>
+</section>
+<script>
+  // Observe each icon separately because the mobile layout stacks the three areas.
+  const icons = document.querySelectorAll('#capacidades .identity svg');
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      entry.target.toggleAttribute('data-in-view', entry.intersectionRatio >= .6);
+    }
+  }, { threshold: .6 });
+  icons.forEach(icon => observer.observe(icon));
+  document.addEventListener('astro:before-swap', () => observer.disconnect(), { once:true });
+</script>
+<style>
+  .capabilities { border-top:1px solid var(--border-sub); padding-block:clamp(48px,6vw,88px); }
+  .head,.identity,a,summary { display:flex; align-items:center; gap:var(--s-4); }
+  .head,summary { justify-content:space-between; }
+  .label,.identity p,a { font:12px/1.5 var(--font-mono); }
+  .label,.head span { color:var(--accent-default); }
+  #cap-title { font:var(--type-section); letter-spacing:-.045em; margin-top:var(--s-3); }
+  .areas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(24px,4vw,64px); margin-top:var(--s-10); }
+  [data-area="brand"] { --tone:var(--accent-brand); }
+  [data-area="product"] { --tone:var(--accent-product); }
+  [data-area="ai"] { --tone:var(--focus-ring); }
+  .identity :is(h2,h3) { font:var(--type-subhead); letter-spacing:-.03em; }
+  .identity p { margin-top:var(--s-1); }
+  .identity p,.identity span,.identity svg { color:var(--tone); }
+  .identity svg,.radar { width:clamp(72px,6.6vw,88px); flex:none; }
+  @media(prefers-reduced-motion:no-preference) {
+    .eyes,.antenna,.tile { transform-box:fill-box; transform-origin:center; }
+    [data-area="brand"] { --delay:.15s; }
+    [data-area="product"] { --delay:1.8s; }
+    [data-area="ai"] { --delay:3.45s; }
+    @media(max-width:47.99rem) {
+      [data-area="product"] { --delay:.75s; }
+      [data-area="ai"] { --delay:.15s; }
+    }
+    svg[data-in-view] :is(.symbol,.pointer,.tile,.antenna,.eyes) {
+      animation-duration:5s;
+      animation-delay:var(--delay);
+      animation-timing-function:ease-in-out;
+      animation-iteration-count:infinite;
+    }
+    svg[data-in-view] .symbol { animation-name:cap-brandTurn; }
+    svg[data-in-view] .pointer { animation-name:cap-point; transform-box:fill-box; transform-origin:top left; }
+    svg[data-in-view] .tile { animation-name:cap-press; }
+    svg[data-in-view] .antenna { animation-name:cap-ping; }
+    svg[data-in-view] .eyes { animation-name:cap-blink; }
+    @keyframes cap-brandTurn {
+      0% { rotate:0deg; }
+      9% { scale:.83; }
+      21%,100% { rotate:90deg; scale:1; }
+    }
+    @keyframes cap-point {
+      0%,28%,100% { translate:0 0; }
+      10%,17% { translate:-21px -5px; scale:1; }
+      14% { translate:-21px -5px; scale:.86; }
+    }
+    @keyframes cap-press { 0%,10%,18%,100% { scale:1; } 14% { scale:.75; } }
+    @keyframes cap-ping { 0%,24%,100% { scale:1; } 12% { scale:1.5; } }
+    @keyframes cap-blink { 0%,7%,13%,18%,24%,100% { scale:1; } 10%,21% { scale:1 .12; } }
+    @media(hover:hover) {
+      .symbol,.pointer,.antenna { transition:transform var(--m-slow) var(--ease-out); }
+      article:is(:hover,:focus-within) svg[data-in-view] :is(.symbol,.pointer,.tile,.antenna) { animation:none; }
+      article:is(:hover,:focus-within) .symbol { transform:rotate(90deg); }
+      article:is(:hover,:focus-within) .pointer { transform:translate(39px,54px); }
+      article:is(:hover,:focus-within) .antenna { transform:scale(1.3); }
+      article:is(:hover,:focus-within) svg .eyes { animation:cap-wink var(--m-slow) ease-in-out; }
+      @keyframes cap-wink { 0%,25%,65%,100% { scale:1; } 45% { scale:1 .15; } }
+    }
+  }
+  article { display:flex; flex-direction:column; }
+  .intro { font-size:16px; line-height:1.5; color:var(--text-secondary); margin-block:var(--s-5); min-height:4.5em; }
+  li { border-top:1px solid var(--border-sub); font-size:15px; line-height:1.45; }
+  li:last-child { border-bottom:1px solid var(--border-sub); }
+  li>span,summary { min-height:48px; padding-block:var(--s-3); display:flex; align-items:center; }
+  li>span::before { content:''; flex:none; width:5px; height:5px; margin-right:var(--s-3); background:var(--tone); rotate:45deg; }
+  summary { cursor:pointer; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:'+'; color:var(--tone); font:18px var(--font-mono); }
+  details[open] summary::after { content:'−'; }
+  details p { color:var(--text-secondary); font-size:14px; padding:0 var(--s-4) var(--s-4) 0; }
+  a { min-height:44px; width:fit-content; margin-top:var(--s-3); }
+  a span { color:var(--tone); font-size:16px; }
+  a:hover,summary:hover,a:hover span { color:var(--focus-ring); }
+  #diagnostico {
+    display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:clamp(16px,2.5vw,40px);
+    margin-top:var(--s-10); padding:clamp(20px,3vw,40px);
+    background:color-mix(in srgb,var(--accent-ai) 12%,var(--surface-bg));
+    border:1px solid color-mix(in srgb,var(--accent-ai) 55%,transparent);
+    border-radius:var(--r-lg);
+  }
+  .radar { color:var(--accent-default); width:clamp(100px,11vw,152px); }
+  .diagnostic-label { color:var(--focus-ring); font:500 12px/1.5 var(--font-mono); }
+  #diagnostic-title { margin-block:var(--s-2); font:var(--type-subhead); font-size:clamp(22px,2.25vw,30px); letter-spacing:-.035em; text-wrap:balance; }
+  .description { max-width:50ch; font-size:16px; line-height:1.5; color:var(--text-secondary); text-wrap:pretty; }
+  .diagnostic-action { display:grid; justify-items:center; gap:var(--s-2); }
+  .diagnostic-action a {
+    justify-content:space-between; gap:var(--s-4); width:100%; margin:0; min-height:52px; padding:var(--s-3) var(--s-5);
+    background:var(--surface-brand); color:var(--text-on-brand); border-radius:var(--r-sm);
+    font:600 13px/1.4 var(--font-mono);
+  }
+  .diagnostic-action a:is(:hover,:focus-visible) { background:var(--focus-ring); }
+  .diagnostic-action small { font:12px/1.5 var(--font-mono); color:var(--text-primary); }
+  @media(prefers-reduced-motion:no-preference) {
+    .diagnostic-action a :global(svg) { transition:transform var(--m-fast) var(--ease-out); }
+    .diagnostic-action a:hover :global(svg) { transform:translateX(3px); }
+    .scan { transform-origin:44px 44px; animation:radar-sweep 8s linear infinite; }
+    @keyframes radar-sweep { to { transform:rotate(1turn); } }
+  }
+  @media(min-width:48rem) {
+    .areas { grid-template-rows:auto auto auto auto; row-gap:0; }
+    article { display:grid; grid-row:span 4; grid-template-rows:subgrid; }
+    article ul { align-self:start; }
+  }
+  @media(max-width:47.99rem) {
+    #diagnostico { grid-template-columns:1fr auto; gap:var(--s-4) var(--s-2); margin-top:var(--s-6); }
+    .radar { grid-column:2; grid-row:1/3; width:clamp(60px,19vw,104px); }
+    .diagnostic-copy { display:contents; }
+    .diagnostic-label { align-self:end; }
+    #diagnostic-title { margin:0; align-self:start; }
+    .description { grid-column:1/-1; font-size:15px; }
+    .diagnostic-action { grid-column:1/-1; justify-self:start; }
+    .areas { grid-template-columns:1fr; gap:var(--s-8); margin-top:var(--s-8); }
+    .intro { min-height:0; margin:var(--s-4) 0; font-size:15px; }
+    .head { align-items:start; flex-direction:column; gap:0; }
+    li>span { min-height:40px; padding-block:var(--s-2); }
+  }
+  @media(max-width:30rem) {
+    .diagnostic-action { justify-self:stretch; }
+  }
+  @media(max-width:23rem) {
+    #diagnostico { padding:var(--s-4); }
+    .diagnostic-action a { padding-inline:var(--s-3); gap:var(--s-2); }
+    #diagnostic-title { font-size:20px; }
+  }
+</style>

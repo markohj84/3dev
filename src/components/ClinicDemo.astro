@@ -1,0 +1,70 @@
+---
+import DemoMotion from './DemoMotion.astro';
+---
+<DemoMotion />
+<div class="clinic" data-demo-art>
+  <svg viewBox="0 0 320 176" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <path d="M59 162V99a101 92 0 1 1 202 0v63Z" fill="var(--sky)" stroke="none"/>
+    <path d="M160 8v126M60 97h200" stroke="var(--paper)" stroke-width="3"/>
+    <circle class="sun" cx="216" cy="59" r="18" fill="var(--paper)" stroke="none"/>
+    <path d="M27 162h266" />
+    <g fill="var(--paper)">
+      <path d="M189 152h32V52h-12v86h-20Z"/>
+      <g class="arm">
+        <path d="m215 53-43-31-43 30" stroke-width="9"/>
+        <path d="m215 53-43-31-43 30" stroke="var(--paper)" stroke-width="4"/>
+        <circle cx="172" cy="22" r="5"/><circle cx="215" cy="53" r="6"/>
+        <g class="lamp">
+          <path class="beam" d="M116 58L98 103H161L144 58Z" fill="var(--paper)" stroke="none" opacity="0"/>
+          <rect x="113" y="47" width="34" height="16" rx="7"/>
+          <path d="M118 55h24" stroke="var(--sky)" stroke-width="5"/>
+          <path class="rays" d="M121 69l-3 6m12-6v8m9-8 3 6"/>
+        </g>
+      </g>
+      <path d="M139 123h26v34h-26zM120 161v-4q0-7 9-7h53q9 0 9 7v4z"/>
+      <path d="M83 91l31 28q6 6 17 6h47l25 14 4-6-26-23-54 1-34-29Z"/>
+    </g>
+    <g fill="var(--seat)">
+      <rect x="74" y="67" width="27" height="14" rx="7" transform="rotate(40 87 74)"/>
+      <path d="M88 88q-6-6 0-12t13 0l30 27h45q6 0 11 4l31 21q6 4 2 10t-11 1l-32-20h-49q-7 0-12-5Z"/>
+    </g>
+    <path d="M120 93h34q6 0 6 6v9" stroke-width="5"/>
+    <path class="plant" d="M259 138q-8-31-25-36 1 21 25 27-7-34 10-47 9 18-10 47 17-26 29-17-7 14-28 19" fill="var(--seat)"/>
+    <path d="M244 133h30l-5 28h-20Z" fill="var(--paper)"/>
+    <path d="M51 136v25m-15 0h30" />
+    <rect x="33" y="125" width="36" height="12" rx="6" fill="var(--seat)"/>
+  </svg>
+  <strong>Clínica Dental Nogal</strong>
+  <span>Odontología familiar</span>
+  <span class="visit">Abrir demo ↗</span>
+</div>
+<style>
+  .clinic {
+    --paper:var(--surface-paper);
+    --sky:color-mix(in srgb,var(--accent-product) 45%,var(--paper));
+    --seat:color-mix(in srgb,var(--accent-product) 78%,var(--text-on-paper));
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    height:100%; min-height:0; container-type:size; text-align:center;
+    background:color-mix(in srgb,var(--surface-paper) 82%,var(--accent-product)); color:var(--text-on-paper);
+  }
+  svg { width:min(78cqw,85cqh,350px); margin-bottom:clamp(4px,2cqh,12px); }
+  strong { font:600 clamp(19px,5cqi,32px)/1.2 var(--font-sans); letter-spacing:-.035em; }
+  span { font-size:clamp(13px,2.6cqi,17px); }
+  .visit { margin-top:clamp(6px,4cqh,var(--s-4)); font:13px var(--font-mono); }
+  .lamp { transform-origin:130px 53px; transform:rotate(-25deg); }
+  @media(prefers-reduced-motion:no-preference) {
+    .arm { transform-origin:215px 53px; animation:swing 5.5s ease-in-out infinite; }
+    .lamp { animation:aim 5.5s ease-in-out infinite; }
+    .beam { animation:beam 5.5s ease-in-out infinite; }
+    .plant { transform-origin:259px 134px; animation:sway 5.5s ease-in-out infinite; }
+    .sun { animation:sunrise 11s ease-in-out infinite; }
+    .rays { animation:light 5.5s ease-in-out infinite; }
+    [data-demo-art] svg * { animation-play-state:var(--demo-motion); }
+    @keyframes swing { 35%,62% { rotate:-7deg; } }
+    @keyframes aim { 35%,62% { transform:rotate(4deg); } }
+    @keyframes beam { 0%,15%,86%,100% { opacity:0; } 36%,60% { opacity:.84; } }
+    @keyframes sway { 48% { rotate:7deg; } }
+    @keyframes sunrise { 50% { translate:7px -13px; } }
+    @keyframes light { 0%,100% { opacity:.12; } 35%,62% { opacity:1; } }
+  }
+</style>

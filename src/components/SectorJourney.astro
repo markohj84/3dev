@@ -1,0 +1,127 @@
+---
+import type { SiteId } from '../lib/sectorSites';
+interface Props { id: SiteId }
+const { id } = Astro.props;
+const menus = {
+  cafe: [
+    ['Espresso doble', 'Corto y concentrado', 42],
+    ['Filtro del día', 'Una taza de 250 ml, preparada al momento', 58],
+    ['Latte', 'Doble espresso con leche texturizada', 64],
+    ['Cold brew', 'Extracción en frío, servido con hielo', 68],
+  ],
+  mesa: [
+    ['Ensalada de la huerta', 'Hojas tiernas, pepino y vinagreta de limón', 115],
+    ['Farfalle al pesto', 'Albahaca, parmesano y jitomate', 185],
+    ['Pastel de cacao', 'Bizcocho húmedo y crema de chocolate', 95],
+    ['Agua de limón', 'Jarra con hierbabuena para compartir', 85],
+  ],
+};
+---
+<div class:list={['journey', id]}>
+  {id !== 'servicios' && <section class="menu" id="carta">
+    <header><h2>{id === 'cafe' ? 'La carta de la barra' : 'La carta de la casa'}</h2><span>Precios en MXN</span></header>
+    <dl>{menus[id].map(([name, description, price]) => <div><dt>{name}</dt><dd class="price">${price}</dd><dd>{description}</dd></div>)}</dl>
+  </section>}
+  {id === 'cafe' && <section class="visit" id="visita">
+    <div><h2>Ven a la barra.</h2><p>Centro de Puebla, Puebla</p></div>
+    <div><h3>Horarios</h3><dl class="hours"><div><dt>Lunes a viernes</dt><dd>8:00–18:00</dd></div><div><dt>Sábado y domingo</dt><dd>9:00–15:00</dd></div></dl>
+    <p>Servicio en mesa y café para llevar. Puedes llegar sin reservación.</p></div>
+  </section>}
+  {id === 'mesa' && <section class="action" id="reservas">
+    <div><h2>Una mesa para ti.</h2><p>Servimos de 13:00 a 21:00. Elige cuándo te gustaría venir.</p></div>
+    <form method="dialog" data-reservation>
+      <label>Fecha<input type="date" name="date" required /></label>
+      <label>Personas<select name="guests">{[1,2,3,4,5,6].map(n => <option value={n} selected={n === 2}>{n}</option>)}</select></label>
+      <label>Hora<select name="time">{['13:00','14:00','15:00','17:00','18:00','19:00','20:00'].map(time => <option>{time}</option>)}</select></label>
+      <button disabled type="submit">Revisar reservación</button>
+      <output aria-live="polite"></output><small>Reservación de muestra. No se aparta una mesa.</small>
+    <noscript>Activa JavaScript para probar esta función.</noscript></form>
+  </section>}
+  {id === 'servicios' && <>
+    <section class="process"><h2>Cómo trabajamos</h2><dl>
+      <div><dt>Primera conversación</dt><dd>Revisamos el lugar, quién lo va a habitar y qué necesita cambiar.</dd></div>
+      <div><dt>Anteproyecto</dt><dd>Comparamos distribuciones, luz y materiales con planos y referencias.</dd></div>
+      <div><dt>Proyecto ejecutivo</dt><dd>Detallamos la solución para que se pueda cotizar y construir.</dd></div>
+    </dl></section>
+    <section class="action" id="consulta"><div><h2>Cuéntanos tu proyecto.</h2><p>Prepara una ficha para tu primera conversación con el estudio.</p></div>
+    <form method="dialog" data-brief>
+      <label>Tipo de proyecto<select name="kind"><option>Vivienda nueva</option><option>Remodelación</option><option>Interiorismo</option></select></label>
+      <label>Ciudad<input name="city" required maxlength="80" placeholder="¿Dónde está el espacio?" /></label>
+      <label class="wide">¿Qué te gustaría resolver?<textarea name="description" required maxlength="1500" rows="3" placeholder="Por ejemplo, abrir la cocina hacia el patio."></textarea></label>
+      <button disabled type="submit">Descargar mi ficha</button><output aria-live="polite"></output><small>La ficha se guarda en tu dispositivo.</small>
+    <noscript>Activa JavaScript para probar esta función.</noscript></form></section>
+  </>}
+  <footer><a href="#portada">Volver al inicio ↑</a><a href="/web/">Ver los planes de 3dev ↗</a></footer>
+</div>
+<script>
+  const booking = document.querySelector<HTMLFormElement>('[data-reservation]');
+  if (booking) {
+    booking.querySelector('button')!.disabled = false;
+    const date = booking.querySelector<HTMLInputElement>('[name="date"]')!;
+    const today = new Date();
+    today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    date.min = today.toISOString().slice(0,10);
+    const result = booking.querySelector('output')!;
+    booking.addEventListener('input', () => { result.value = ''; });
+    booking.addEventListener('submit', event => {
+      event.preventDefault();
+      const data = new FormData(booking);
+      const day = new Date(date.value + 'T12:00:00').toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' });
+      const guests = data.get('guests');
+      result.value = day + ' · ' + data.get('time') + ' h · ' + guests + (guests === '1' ? ' persona' : ' personas');
+    });
+  }
+  const brief = document.querySelector<HTMLFormElement>('[data-brief]');
+  if (brief) brief.querySelector('button')!.disabled = false;
+  brief?.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(brief);
+    const content = ['NORTE — Ficha de proyecto', data.get('kind'), data.get('city'), '', data.get('description')].join('\n');
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'NORTE-ficha-de-proyecto.txt';
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    brief.querySelector('output')!.value = 'Ficha preparada para descargar.';
+  });
+</script>
+<style>
+  .journey { color:var(--ink); background:var(--paper); }
+  section { padding:clamp(32px,5vw,80px) 5%; }
+  h2,h3,dt,dd,p,dl { margin:0; }
+  h2 { font:500 clamp(32px,4.5vw,64px)/1.04 Georgia,serif; letter-spacing:-.05em; }
+  h3,dt { font-weight:650; }
+  p,dd { line-height:1.55; }
+  p { max-width:38ch; margin-top:.8em; }
+  .menu header { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.65em; }
+  .menu header span,small { font:500 14px/1.5 Arial,sans-serif; }
+  .menu dl,.process dl { display:grid; grid-template-columns:1fr 1fr; gap:0 6%; margin-top:2em; }
+  .menu dl>div { display:grid; grid-template-columns:1fr auto; gap:.25em 1em; padding:1.2em 0; border-top:1px solid; }
+  .menu dt,.process dt { font-size:clamp(19px,2vw,27px); }
+  .menu dd:last-child { grid-column:1/-1; }
+  .price { font-weight:bold; font-variant-numeric:tabular-nums; }
+  .visit,.action { background:var(--ink); color:var(--paper); display:grid; grid-template-columns:1fr 1fr; gap:6%; }
+  .visit { background:var(--accent); color:var(--ink); }
+  .hours>div { display:flex; justify-content:space-between; gap:1em; padding:.8em 0; border-bottom:1px solid; }
+  .process dl { grid-template-columns:repeat(3,1fr); }
+  .process dl>div { border-top:1px solid; padding:1em 0; }
+  .process dd { margin-top:.6em; }
+  .servicios h2 { font-family:Arial,sans-serif; font-weight:600; }
+  form { display:grid; grid-template-columns:1fr 1fr; align-content:start; gap:1em; min-width:0; }
+  label { display:grid; gap:.35em; min-width:0; }
+  input,select,textarea,button { font:inherit; padding:.65em; border:1px solid currentColor; min-height:44px; border-radius:0; }
+  input,select,textarea { width:100%; min-width:0; color:var(--ink); background:var(--paper); }
+  button { cursor:pointer; align-self:end; background:var(--paper); color:var(--ink); font-weight:650; }
+  .servicios button { background:var(--accent); }
+  output,.wide,small { grid-column:1/-1; }
+  output:empty { display:none; }
+  output { border-top:1px solid; padding-top:.8em; }
+  footer { display:flex; justify-content:space-between; align-items:center; gap:1em; padding:1em 5%; }
+  footer a { color:inherit; padding:.7em 0; text-underline-offset:.2em; }
+  @media(max-width:650px) {
+    .menu dl,.process dl,.visit,.action { grid-template-columns:1fr; }
+    .visit,.action { gap:1.5em; }
+  }
+  @media(max-width:400px) { form { grid-template-columns:1fr; } }
+</style>

@@ -1,0 +1,172 @@
+---
+import DemoMotion from './DemoMotion.astro';
+interface Props { kind: 'interior' | 'patio' | 'object' | 'latte' | 'filter' | 'cake' | 'pasta'; class?:string; }
+const {kind,class:className} = Astro.props;
+---
+<DemoMotion />
+<div data-demo-art class:list={['art',kind,className]} aria-hidden="true">
+  {kind === 'patio' ? (
+    <svg viewBox="0 0 640 236" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect width="640" height="236" fill="var(--mist)"/>
+      <circle class="sun" cx="471" cy="79" r="41" fill="var(--accent)"/>
+      <path fill="var(--shade)" d="M0 118L126 65l113 53L356 90l72 17 142-48 70 47v130H0Z"/>
+      <path fill="var(--paper)" d="M0 188h640v48H0Z"/>
+      <path class="shadow" fill="var(--stone)" d="M0 190h640l-94 19H90Z"/>
+      <path fill="var(--ink)" d="M113 95h378v96H113Z"/>
+      <path fill="var(--shade)" d="M210 119h253v71H210Z"/>
+      <path class="windows" fill="var(--accent)" opacity="0" d="M215 119h48v71h-48Zm98 0h50v71h-50Z"/>
+      <path stroke="var(--ink)" stroke-width="4" d="M263 119v71m50-71v71m50-71v71m50-71v71"/>
+      <path fill="var(--stone)" d="M105 68h250l58 27H155Z"/>
+      <path fill="var(--paper)" d="M105 68h250v40H105Z"/>
+      <path fill="var(--shade)" d="M355 68l58 27v13h-58Z"/>
+      <path fill="var(--paper)" d="M72 98h115v93H72Zm112 0h337v21H184Zm236 21h71v72h-71Z"/>
+      <path fill="var(--stone)" d="M187 119h28v72h-28Zm233 0 71 72h-71Z"/>
+      <path fill="var(--ink)" d="M107 127h44v64h-44Z"/>
+      <path class="door" fill="var(--shade)" d="M107 127l33 12v52h-33Z"/>
+      {Array.from({length:9},(_,i)=><path stroke="var(--ink)" stroke-width="3" d={'M'+(370+5*i)+' 119v72'}/>)}
+      <path fill="var(--mist)" d="M263 196h130l44 40H193Z"/>
+      <path stroke="var(--paper)" stroke-width="4" d="M237 207h171m-194 14h213"/>
+      {[[57,126],[527,100],[565,136]].map(([x,h])=><g transform={'translate('+x+' 191)'}>
+        <rect x="-15" y={-h} width="30" height={h-15} rx="15" fill="var(--ink)"/>
+        <path d="M0-53v53" stroke="var(--shade)" stroke-width="3"/>
+      </g>)}
+    </svg>
+  ) : (
+    <svg viewBox="0 0 300 224" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      {kind === 'latte' && <>
+        <g class="steam" stroke-width="4">
+          <path d="M121 59c-21-17 19-26 4-43"/>
+          <path d="M151 52c-14-15 17-24 4-42"/>
+          <path d="M180 59c-18-15 14-25 4-39"/>
+        </g>
+        <ellipse cx="145" cy="177" rx="119" ry="29" fill="currentColor"/>
+        <ellipse cx="145" cy="170" rx="119" ry="29" fill="var(--paper)"/>
+        <ellipse cx="145" cy="173" rx="94" ry="17" fill="var(--accent)"/>
+        <path d="M217 96C289 66 277 161 206 156L211 139C253 139 264 92 220 114Z" fill="var(--paper)"/>
+        <path d="M57 96Q62 184 143 184T229 96Z" fill="var(--paper)"/>
+        <path d="M85 132q13 25 48 32" stroke-width="6" stroke="var(--accent)"/>
+        <ellipse cx="143" cy="95" rx="86" ry="31" fill="var(--paper)"/>
+        <ellipse cx="143" cy="97" rx="75" ry="23" fill="currentColor"/>
+        <g class="foam" fill="var(--paper)" stroke="none">
+          <path d="M143 116C82 104 96 79 119 89Q110 98 143 116M143 116C204 104 190 79 167 89Q176 98 143 116"/>
+          <path d="M143 107C106 90 135 78 143 90C151 78 180 90 143 107"/>
+        </g>
+      </>}
+      {kind === 'filter' && <>
+        <ellipse cx="151" cy="202" rx="97" ry="8" fill="currentColor" opacity=".22"/>
+        <path d="M185 102q80-3 57 49-8 18-39 17l-4-14q58-12-11-38Z" fill="var(--paper)"/>
+        <path d="M111 99h78l24 84q4 17-13 17H100q-17 0-13-17Z" fill="var(--paper)"/>
+        <path d="M102 151q20-9 48 0t48 0l10 33q3 11-9 11h-98q-12 0-9-11Z" fill="currentColor"/>
+        <path d="M75 31h150l-46 62h-58Z" fill="var(--paper)"/>
+        <ellipse cx="150" cy="31" rx="75" ry="13" fill="currentColor"/>
+        <path stroke-width="5" d="M104 53l20 29m4-29 9 29m13-29v29m22-29-9 29m33-29-20 29M89 98h123"/>
+        <path class="drop" d="M150 113v5" stroke-width="6"/>
+        <ellipse class="ripple" cx="150" cy="151" rx="21" ry="5" stroke="var(--paper)" stroke-width="2" opacity="0"/>
+      </>}
+      {kind==='pasta' && <>
+        <ellipse cx="151" cy="118" rx="105" ry="102" fill="currentColor" opacity=".22"/>
+        <circle cx="150" cy="110" r="100" fill="var(--paper)" stroke="none"/>
+        <circle cx="150" cy="110" r="89" stroke="var(--ink)" stroke-width="1.5"/>
+        <circle cx="150" cy="110" r="78" fill="var(--accent)" stroke="none"/>
+        <g class="plate" stroke="var(--ink)" stroke-width="2.4">
+          {[0,60,120,180,240,300].map(angle=><g transform={'rotate('+angle+' 150 110)'}>
+            <path d="M126 47l7 1 2-5 15 13 17-12 6 5-3 6 5 6-5 5 1 7-7 1-14-9-15 10-6-4 2-6-6-6 5-5Z" fill="var(--paper)"/>
+            <path d="M146 57v7m7-7v7"/>
+            <circle cx="179" cy="68" r="7" fill="var(--ink)"/>
+          </g>)}
+          <path class="basil" d="M150 109q-27 6-28-21 24-2 28 21 5-24 27-14-5 23-27 14 16 11 1 25-16-12-1-25Z" fill="var(--ink)"/>
+        </g>
+      </>}
+      {kind==='cake' && <>
+        <ellipse cx="150" cy="164" rx="126" ry="38" fill="var(--paper)"/>
+        <g stroke="var(--ink)">
+          <path d="M55 78 186 42Q242 54 241 87V153L55 172Z" fill="var(--accent)"/>
+          <path d="M55 78 186 42Q242 54 241 87L55 106Z" fill="var(--ink)"/>
+          <path d="M56 122l184-19v14L56 136Zm0 29 184-19v12L56 163Z" fill="var(--ink)"/>
+        </g>
+        <g class="cherry">
+          <circle cx="178" cy="48" r="16" fill="var(--paper)" stroke="var(--ink)"/>
+          <path d="M177 40q0-21 20-27"/>
+        </g>
+      </>}
+      {kind==='object' && <>
+        <ellipse cx="150" cy="202" rx="70" ry="7" fill="currentColor" opacity=".18"/>
+        <g class="leaves">
+          <path d="M145 112Q145 58 103 30M154 114q20-70 65-80M151 107q23-52 2-92"/>
+          <path d="M135 67q-39 4-52-27 32-3 52 27M161 49q-4-30 25-40 0 25-25 40M180 65q34 7 52-19-36-3-52 19" fill="currentColor"/>
+        </g>
+        <path d="M127 93h46v25q60 35 9 83h-64q-51-48 9-83Z" fill="var(--stone)"/>
+        <path d="M102 149h96m-97 11h98m-96 11h94"/>
+      </>}
+      {kind==='interior' && <>
+        <path fill="var(--stone)" stroke="none" d="M55 195V103a94 94 0 1 1 188 0v92Z"/>
+        <circle class="daylight" cx="195" cy="56" r="18" fill="var(--base)" stroke="none"/>
+        <path d="M34 195h232M150 12v96M56 93h185" opacity=".65"/>
+        <path d="M77 190V93a22 22 0 0 1 22-22h103a22 22 0 0 1 22 22v97" fill="var(--shade)"/>
+        <rect class="cushion" x="84" y="133" width="132" height="37" rx="15" fill="var(--mist)"/>
+        <rect x="66" y="106" width="31" height="68" rx="12" fill="var(--mist)"/>
+        <rect x="203" y="106" width="31" height="68" rx="12" fill="var(--mist)"/>
+        <path d="M73 174h154M84 175v19m132-19v19M125 100h1m48 0h1" stroke-width="5"/>
+      </>}
+    </svg>
+  )}
+</div>
+<style>
+  .art {
+    --base:var(--paper,var(--surface-paper));
+    --line:var(--ink,var(--text-demo,var(--text-on-paper)));
+    --mist:color-mix(in srgb,var(--line) 12%,var(--base));
+    --stone:color-mix(in srgb,var(--line) 27%,var(--base));
+    --shade:color-mix(in srgb,var(--line) 60%,var(--base));
+    width:100%; height:100%; overflow:hidden; background:var(--mist); color:var(--line);
+  }
+  svg { display:block; width:100%; height:100%; }
+  .latte,.filter { background:var(--accent); }
+  .pasta,.cake { background:var(--ink); color:var(--paper); }
+  .interior { background:var(--stone); }
+  :global(.alba-hero) .interior { padding-left:max(185px,36%); background:var(--shade); }
+  @container(max-width:410px) {
+    :global(.alba-hero) .interior {
+      display:flex; align-items:end; justify-content:end; padding:0 1% 3% 0;
+      background:linear-gradient(135deg,var(--line),var(--shade));
+    }
+    :global(.alba-hero) .interior svg { width:min(43%,125px); height:auto; max-height:30%; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .sun { animation:sunset 8s ease-in-out infinite; }
+    .shadow { transform-origin:320px 190px; animation:shadow 8s ease-in-out infinite; }
+    .windows { animation:lights 8s ease-in-out infinite; }
+    .door { transform-origin:107px 155px; animation:open-door 8s ease-in-out infinite; }
+    .steam path { animation:rise 2.8s ease-in-out infinite; transform-box:fill-box; transform-origin:bottom center; }
+    .steam path:nth-child(2) { animation-delay:-1.8s; }
+    .steam path:nth-child(3) { animation-delay:-.9s; }
+    .foam { transform-origin:143px 103px; animation:foam 4s ease-in-out infinite; }
+    .drop { animation:drip 2s ease-in infinite; }
+    .ripple { transform-origin:150px 151px; animation:ripple 2s ease-out infinite; }
+    .plate { transform-origin:150px 110px; animation:turn 8s ease-in-out infinite; }
+    .basil { transform-origin:150px 110px; animation:garnish 8s ease-in-out infinite; }
+    .cherry { transform-origin:178px 61px; animation:cherry 4s ease-in-out infinite; }
+    .leaves { transform-origin:150px 99px; animation:breeze 5s ease-in-out infinite; }
+    .daylight { animation:daylight 7s ease-in-out infinite; }
+    .cushion { transform-origin:150px 170px; animation:settle 6s ease-in-out infinite; }
+    [data-demo-art] svg * { animation-play-state:var(--demo-motion); }
+    @keyframes sunset { 50% { translate:-57px 46px; } }
+    @keyframes shadow { 50% { scale:1.09 1.6; } }
+    @keyframes lights { 0%,28%,80%,100% { opacity:0; } 46%,63% { opacity:.65; } }
+    @keyframes open-door { 30%,60% { scale:.48 1; } }
+    @keyframes rise {
+      0% { opacity:0; translate:-4px 6px; scale:.85 .6; }
+      28%,58% { opacity:1; }
+      100% { opacity:0; translate:6px -8px; scale:1.1 1.04; }
+    }
+    @keyframes foam { 50% { scale:1.1 1.13; } }
+    @keyframes drip { 0%,62%,100% { opacity:0; } 20%,54% { opacity:1; } 62%,100% { translate:0 34px; } }
+    @keyframes ripple { 0%,54% { opacity:0; scale:.15; } 60% { opacity:.9; } 95%,100% { opacity:0; scale:1.25; } }
+    @keyframes turn { 0%,100% { rotate:-8deg; } 48%,56% { rotate:20deg; } }
+    @keyframes garnish { 50% { scale:1.12; } }
+    @keyframes cherry { 15%,65% { rotate:0deg; } 35% { rotate:-13deg; } 50% { rotate:7deg; } }
+    @keyframes breeze { 25% { rotate:6deg; } 73% { rotate:-5deg; } }
+    @keyframes daylight { 55% { translate:-70px -13px; } }
+    @keyframes settle { 32%,55% { scale:1 .88; } 65% { scale:1 1.03; } }
+  }
+</style>

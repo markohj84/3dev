@@ -1,0 +1,300 @@
+---
+// All three modules share a 2:1 isometric projection. The same paths carry
+// both the static edges and the travelling highlights.
+const layers = [
+  {width:206, y:372, depth:28, tint:'blue'},
+  {width:206, y:354, depth:12, tint:'mint'},
+  {width:170, y:335, depth:14, tint:'blue'},
+  {width:139, y:320, depth:11, tint:'mint'},
+];
+const terminals = [
+  {x:89, side:-1, tint:'gold'},
+  {x:631, side:1, tint:'blue'},
+];
+// Visible section between the two platform edges, mirrored about x=360.
+const link = 'M145 320l30 15 30 -15 8.5 4.25';
+function topFace(w:number) {
+  const h=w/2;
+  return `M-16 ${-h+8}q16 -8 32 0L${w-16} -8q16 8 0 16L16 ${h-8}q-16 8 -32 0L${16-w} 8q-16 -8 0 -16Z`;
+}
+function edge(w:number,d:number) {
+  return `M${8-w} 0v${d}q0 4 8 8L-16 ${w/2+d-8}q16 8 32 0L${w-16} ${d+8}q8 -4 8 -8V0`;
+}
+---
+<figure class="system hero-network" aria-label="Núcleo de inteligencia artificial conectado a las herramientas de diseño y desarrollo">
+  <svg viewBox="0 0 720 550" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <defs>
+      <linearGradient id="base" x1="0" x2="1" y1="0" y2=".7">
+        <stop stop-color="#1b3a43"/><stop offset=".45" stop-color="#122029"/><stop offset="1" stop-color="#09131d"/>
+      </linearGradient>
+      <linearGradient id="wall">
+        <stop stop-color="#22414a"/><stop offset=".06" stop-color="#102630"/>
+        <stop offset=".45" stop-color="#0c171d"/><stop offset=".5" stop-color="#23434a"/>
+        <stop offset=".55" stop-color="#132630"/><stop offset=".95" stop-color="#081317"/><stop offset="1" stop-color="#1b353c"/>
+      </linearGradient>
+      <linearGradient id="glass" x2=".7" y2="1">
+        <stop stop-color="#639ba9" stop-opacity=".67"/><stop offset=".42" stop-color="#214451" stop-opacity=".8"/>
+        <stop offset="1" stop-color="#0b1d29"/>
+      </linearGradient>
+      <linearGradient id="cap" x2=".25" y2="1">
+        <stop stop-color="#1b4752"/><stop offset=".42" stop-color="#234d58"/>
+        <stop offset=".83" stop-color="#437482"/><stop offset="1" stop-color="#abebd9"/>
+      </linearGradient>
+      <radialGradient id="haze">
+        <stop stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="shine" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="4"/>
+      </filter>
+      <path id="chip-shell" d="M0 0L-103 51.5L0 103L103 51.5Z"/>
+    </defs>
+    <ellipse cx="360" cy="340" rx="320" ry="210" fill="url(#haze)" opacity=".5"/>
+    {terminals.map(({x,side,tint}) =>
+      <g transform={`translate(${x} 292)`} class={tint} stroke="currentColor">
+        <path d={edge(80,16)} fill="url(#wall)" stroke-opacity=".42"/>
+        <path d={topFace(80)} fill="url(#base)" stroke-opacity=".7"/>
+        <path d={topFace(59)} stroke-opacity=".4" />
+        <g transform={`scale(${side} 1)`}>
+          <path d="M-50 -74V-4L0 21L50 -4V-74Z" fill="url(#wall)" stroke-opacity=".55"/>
+          <path d="M-50 -74L0 -49V21L-50 -4Z" fill="url(#glass)" stroke-opacity=".65"/>
+          <path d="M-50 -74L0 -99L50 -74L0 -49Z" fill="url(#base)" stroke-opacity=".8"/>
+          <path d="M-33 -74L0 -90.5L33 -74L0 -57.5Z" fill="currentColor" fill-opacity=".09" stroke-opacity=".4"/>
+          <path d="M-50 -74L0 -49L50 -74" stroke-width="2" filter="url(#shine)"/>
+          <path d="M10 -42l29 -14.5m-29 21l17 -8.5M10 9l10 -5" stroke-opacity=".45" />
+          <g transform="matrix(1 .5 0 1 -25 -27)" stroke-width="2.7">
+            {side<0 ? <>
+              <path d="M-13 -13L6 -8L12 5L5 12L-8 6ZM-13 -13L-2 -2M4 13L13 4"/>
+              <circle r="3.1"/>
+            </> : <path d="M-8 -8L-15 0L-8 8M8 -8L15 0L8 8M3 -12L-3 12"/>}
+          </g>
+        </g>
+      </g>)}
+    {layers.map(({width,y,depth,tint},i) =>
+      <g class={tint} transform={`translate(360 ${y})`} stroke="currentColor">
+        <path d={edge(width,depth)} fill="url(#wall)" stroke-opacity=".45"/>
+        <path d={topFace(width)} fill="url(#base)" stroke-opacity=".68" stroke-width="1.2"/>
+        <path d={topFace(width)} stroke-width="6" stroke-opacity=".32" filter="url(#shine)" />
+        <path class="signal" d={topFace(width)} pathLength="100" stroke-dasharray="5 45"
+          stroke-width="2.2" style={`animation-delay:-${i*1.65}s`}/>
+        {i===0 && [-1,1].map(side =>
+          <g transform={`scale(${side} 1) translate(0 102)`}>
+            {Array.from({length:12},(_,k) => <path d={`M${27+k*5} ${-5-k*2.5}v10`} stroke-opacity=".52" stroke-width="1.6"/>)}
+            {[104,114,124].map(x => <circle cx={x} cy={13-x/2} r="2.1" fill="currentColor"/>)}
+          </g>)}
+      </g>)}
+    {terminals.map(({side,tint}) =>
+      <g class={tint} transform={side>0 ? 'translate(720 0) scale(-1 1)' : undefined} stroke="currentColor">
+        <path d={link} stroke-width="6" opacity=".38" filter="url(#shine)"/>
+        <path d={link} stroke-width="1.8" opacity=".82"/>
+        <circle cx="145" cy="320" r="2.5" fill="currentColor"/>
+        <circle cx="213.5" cy="324.25" r="2.5" fill="currentColor"/>
+        <g class="packet">
+          <path class="trail" d={link} pathLength="100" stroke-width="3.5" stroke-dasharray="24 200"/>
+          <g class="spark" stroke-dasharray="1 200">
+            <path d={link} pathLength="100" stroke-width="15" filter="url(#shine)"/>
+            <path d={link} pathLength="100" stroke-width="8"/>
+            <path d={link} pathLength="100" stroke-width="5" stroke="#fff"/>
+          </g>
+        </g>
+      </g>)}
+    <g transform="translate(360 180)" stroke="currentColor" stroke-width="1.35">
+      <path d="M-103 51.5V145L0 196.5L103 145V51.5" fill="url(#wall)" stroke-opacity=".8"/>
+      <path d="M-103 51.5V145L0 196.5V103Z" fill="url(#glass)" stroke-opacity=".65"/>
+      <path d="M-96 64L-7 108.5V185L-96 140.5ZM96 64L7 108.5V185L96 140.5Z" stroke-opacity=".34"/>
+      <use href="#chip-shell" fill="url(#cap)" stroke-opacity=".85"/>
+      <use href="#chip-shell" stroke-width="6" stroke-opacity=".5" filter="url(#shine)"/>
+      <path d="M-103 51.5L0 103L103 51.5M0 103V196.5" stroke="#d1fff4"/>
+      <ellipse cy="51" rx="70" ry="33" fill="url(#haze)" stroke-opacity=".34"/>
+      <ellipse cy="51" rx="48" ry="22" stroke-opacity=".65"/>
+      <ellipse cy="51" rx="43" ry="20" fill="url(#haze)" stroke-width="5" filter="url(#shine)"/>
+      <ellipse class="ripple" cy="51" rx="64" ry="30" opacity="0"/>
+      <g transform="matrix(1 .5 0 1 -52 124)">
+        <path d="M-22 0L0 -17L22 0L0 17ZM-22 0H22M0 -17V17" stroke-width="1.8"/>
+        {[[0,0],[-22,0],[0,-17],[22,0],[0,17]].map(([cx,cy]) => <circle cx={cx} cy={cy} r="3.8" fill="currentColor"/>)}
+      </g>
+      <text transform="matrix(1 -.5 0 1 52 140)" fill="currentColor" stroke="none" text-anchor="middle" font-size="45" font-weight="600">IA</text>
+    </g>
+  </svg>
+  <div class="reactor">
+    <canvas width="512" height="512" aria-hidden="true"></canvas>
+    <button class="pulse" type="button" hidden aria-label="Activar el núcleo de IA"></button>
+  </div>
+  <button class="pause" type="button" hidden>Pausar flujo</button>
+</figure>
+<style>
+  .system { position:relative; color:var(--hero-highlight); width:104%; justify-self:center; }
+  svg { display:block; width:100%; height:auto; overflow:visible; }
+  .blue { color:var(--accent-product); }
+  .gold { color:var(--accent-brand); }
+  .reactor {
+    position:absolute; width:36%; aspect-ratio:1; left:50%; top:17.8%;
+    transform:translate(-50%,-50%);
+  }
+  canvas { width:100%; height:100%; }
+  .pulse { position:absolute; inset:20%; border-radius:var(--r-full); cursor:pointer; }
+  .ripple { transform-box:fill-box; transform-origin:center; }
+  .pause { position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); min-height:44px; white-space:nowrap; color:var(--text-secondary); font:11px var(--font-mono); }
+  .pause:hover { color:var(--accent-default); }
+  .signal { animation:signal 7s linear infinite paused; }
+  .live .signal { animation-play-state:running; }
+  @keyframes signal { to { stroke-dashoffset:-100; } }
+  @media(max-width:47.99rem) { .system { max-width:470px; width:100%; } }
+</style>
+<script>
+for (const figure of document.querySelectorAll<HTMLElement>('.hero-network')) {
+  const canvas = figure.querySelector('canvas')!;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) continue;
+  const pause = figure.querySelector<HTMLButtonElement>('.pause')!;
+  const core = figure.querySelector<HTMLButtonElement>('.pulse')!;
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const compact = matchMedia('(max-width: 47.99rem)');
+  const jade = getComputedStyle(figure).color;
+  const packets = Array.from(figure.querySelectorAll('.packet'), group => ({
+    trail: group.querySelector<SVGPathElement>('.trail')!,
+    spark: group.querySelector<SVGGElement>('.spark')!,
+  }));
+  const ripple = figure.querySelector<SVGEllipseElement>('.ripple')!;
+  let time = .35, last = 0, frame = 0, visible = false, paused = false;
+  let aimX = 0, aimY = 0, yaw = 0, pitch = 0, boost = 0;
+  const points = Array.from({length:112},(_,i)=>{
+    const y=1-2*i/111, r=Math.sqrt(1-y*y);
+    return {x:r*Math.cos(i*2.4),y,z:r*Math.sin(i*2.4)};
+  });
+  const edges = points.map((p,i)=>points.flatMap((q,j)=>
+    j>i && Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z)<.41 ? [j] : []
+  ));
+  const glow = ctx.createRadialGradient(0,0,0,0,0,232);
+  glow.addColorStop(0,'#56efae80');
+  glow.addColorStop(.62,'#48d4a141');
+  glow.addColorStop(1,'#72bbfa00');
+  const beam = ctx.createLinearGradient(196,0,316,0);
+  beam.addColorStop(0,'#56efae00');
+  beam.addColorStop(.5,'#7affd6a6');
+  beam.addColorStop(1,'#56efae00');
+
+  // Alternate arrivals. The returning pulse hands off to the opposite cube.
+  const beat = 1.45;
+  const draw = () => {
+    const cycle = time / beat;
+    const phase = cycle % 1;
+    const arrival = Math.exp(-phase*6);
+    const energy = Math.sin(Math.PI*boost);
+    packets.forEach(({trail,spark},i) => {
+      const leg = (cycle+i)%2;
+      const position = 100*Math.abs(1-leg);
+      spark.style.strokeDashoffset = String(.5-position);
+      // Shrink the tail to zero before reversing at either port.
+      const length = Math.min(24,position,100-position);
+      trail.style.strokeDasharray = length+' 200';
+      trail.style.strokeDashoffset = String((leg<1 ? 0 : length)-position);
+    });
+    ripple.style.transform = 'scale('+(.2+.9*phase)+')';
+    ripple.style.opacity = String(.88*(1-phase)**2);
+
+    ctx.clearRect(0,0,512,512);
+    const angle = time*.42+yaw, tilt = .34*Math.sin(time*.83)+pitch;
+    const s=Math.sin(angle), c=Math.cos(angle), st=Math.sin(tilt), ct=Math.cos(tilt);
+    const radius = 143+2.5*Math.sin(time*2)+energy*9;
+    const center = 254+6*Math.sin(time*1.65);
+    ctx.save();
+    ctx.translate(256,center);
+    ctx.fillStyle=glow;
+    ctx.globalAlpha=.72+.25*arrival;
+    ctx.fillRect(-232,-232,464,464);
+    ctx.restore();
+
+    // A column of light lifts each arrival from the chip into the mesh.
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    ctx.fillStyle=beam;
+    ctx.globalAlpha=.22+.35*arrival+.25*energy;
+    ctx.fillRect(196,center+radius-4,120,512-center-radius+4);
+    for(let i=-4;i<=4;i++){
+      const t=(cycle*2+(i+4)*.38)%1;
+      const x=256+i*11*(1-.45*t), y=512-t*132;
+      ctx.globalAlpha=Math.sin(t*Math.PI)*(.62+.34*arrival);
+      ctx.fillStyle=jade;
+      ctx.fillRect(x-1,y,2,18+10*energy);
+      ctx.fillStyle='#eafffb';
+      ctx.fillRect(x-1.5,y,3,5);
+    }
+    ctx.restore();
+
+    const projected=points.map(p=>{
+      const front=p.z*c-p.x*s, z=front*ct+p.y*st, y=p.y*ct-front*st;
+      const k=radius/(1-.12*z);
+      const wave=Math.max(0,1-Math.abs(y-(1.65-phase*3.25))/.46);
+      return {x:256+(p.x*c+p.z*s)*k,y:center+y*k,z,wave};
+    });
+    ctx.strokeStyle=jade;
+    projected.forEach((p,i)=>{
+      ctx.beginPath();
+      for(const j of edges[i]) {
+        ctx.moveTo(p.x,p.y);
+        ctx.lineTo(projected[j].x,projected[j].y);
+      }
+      ctx.globalAlpha=Math.min(1,.38+.3*p.z+.30*p.wave+.15*energy);
+      ctx.lineWidth=1.75+.55*p.z+p.wave;
+      ctx.stroke();
+    });
+    projected.forEach(({x,y,z,wave},i)=>{
+      const light = wave*(.65+.35*z);
+      const r=3+z+light*2+.5*Math.sin(i+time*2);
+      if(light>0){
+        ctx.globalAlpha=.36*light;
+        ctx.fillStyle=jade;
+        ctx.beginPath();
+        ctx.arc(x,y,r*2.6,0,Math.PI*2);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.globalAlpha=Math.min(1,.69+.31*z+light);
+      ctx.fillStyle=z>0 || light>.5 ? '#eeffff' : jade;
+      ctx.fill();
+    });
+    ctx.globalAlpha=1;
+  };
+  function loop(now:number) {
+    frame = requestAnimationFrame(loop);
+    if(now-last<(compact.matches ? 31 : 15)) return;
+    const dt = Math.min(now-last,66)/1000;
+    last = now;
+    boost = Math.max(0,boost-dt/1.1);
+    time += dt*(1+1.6*Math.sin(Math.PI*boost));
+    const ease = 1-Math.exp(-dt*6);
+    yaw += (aimX-yaw)*ease;
+    pitch += (aimY-pitch)*ease;
+    draw();
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    const run = visible && motion.matches && !document.hidden && !paused;
+    figure.classList.toggle('live',run);
+    figure.toggleAttribute('data-paused', paused);
+    pause.hidden = !motion.matches;
+    core.hidden = !run;
+    if(run) { last = performance.now(); frame = requestAnimationFrame(loop); }
+  }
+  pause.onclick = () => { paused=!paused; pause.textContent=paused?'Reanudar flujo':'Pausar flujo'; sync(); };
+  core.onclick = () => { if(boost===0) boost=1; };
+  core.onpointermove = e => {
+    if(e.pointerType==='touch') return;
+    aimX=(e.offsetX/core.clientWidth-.5)*.85;
+    aimY=(e.offsetY/core.clientHeight-.5)*.65;
+  };
+  core.onpointerleave = () => { aimX=aimY=0; };
+  const observer = new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()});
+  draw();
+  observer.observe(figure);
+  motion.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  document.addEventListener('astro:before-swap',()=>{
+    cancelAnimationFrame(frame);
+    observer.disconnect();
+    motion.removeEventListener('change',sync);
+    document.removeEventListener('visibilitychange',sync);
+  },{once:true});
+}
+</script>

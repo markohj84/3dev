@@ -1,0 +1,15 @@
+<script>
+  const drawings = document.querySelectorAll('[data-demo-art]');
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      entry.target.toggleAttribute('data-in-view', entry.intersectionRatio >= .2);
+    }
+  }, { threshold: .2 });
+  drawings.forEach(drawing => observer.observe(drawing));
+  document.addEventListener('astro:before-swap', () => observer.disconnect(), { once:true });
+</script>
+<style is:global>
+  [data-demo-art] { --demo-motion: paused; }
+  [data-demo-art][data-in-view] { --demo-motion: running; }
+  [data-sector-gallery][data-art-paused] [data-demo-art] { --demo-motion: paused; }
+</style>

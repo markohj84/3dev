@@ -1,0 +1,64 @@
+<svg viewBox="0 0 460 262" class="letter" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <defs>
+    <linearGradient id="envelope" x2=".3" y2="1">
+      <stop stop-color="currentColor" stop-opacity=".45"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity=".06"/>
+    </linearGradient>
+    <path id="spark" d="M0-12Q1-1 11 0Q1 1 0 12Q-1 1-11 0Q-1-1 0-12Z"/>
+    <path id="route" d="M9 163C49 222 127 190 90 161C64 140 35 190 100 186Q134 184 158 151" pathLength="100"/>
+  </defs>
+  <g class="flight">
+    <use href="#route" stroke-dasharray="1 3" opacity=".8"/>
+    <use href="#route" class="trace" stroke-width="4" stroke-dasharray="3 104" opacity="0"/>
+    <g class="plane">
+      <path d="M14 74 155 28 112 131 83 103 58 124 62 91Z" fill="var(--surface-paper)" stroke="var(--surface-bg)" stroke-width="3"/>
+      <path d="M62 91 155 28 77 98 58 124Z" fill="currentColor" stroke="var(--surface-bg)"/>
+      <path d="M58 124 77 98 83 103Z" fill="var(--surface-bg)" stroke="var(--surface-bg)"/>
+      <path d="M77 98 155 28 112 131Z" fill="currentColor" fill-opacity=".36" stroke="var(--surface-bg)"/>
+    </g>
+  </g>
+  <path d="M141 244H413M115 244h12M427 244h15" stroke-width="1.4" opacity=".65"/>
+  <path d="M174 113 275 38Q281 34 287 38L388 113V236Q388 244 380 244H182Q174 244 174 236Z" fill="url(#envelope)"/>
+  <g class="note">
+    <rect x="198" y="62" width="166" height="159" rx="5" fill="var(--surface-paper)" stroke="var(--surface-bg)"/>
+    <g stroke="var(--text-on-paper)" stroke-width="3">
+      <path d="M219 83h11l-7 8h3a6 6 0 1 1-6 8M246 81l-9 25"/>
+      <path d="M219 123H339M219 135H306M219 147H318" opacity=".45" stroke-width="2"/>
+    </g>
+    <g transform="translate(308 91)">
+      <circle cx="-19" r="6" fill="var(--accent-brand)" stroke="none"/>
+      <circle r="6" fill="var(--accent-product)" stroke="none"/>
+      <circle cx="19" r="6" fill="var(--accent-ai)" stroke="none"/>
+    </g>
+  </g>
+  <path id="envelope-front" d="M174 113 281 189 388 113V236Q388 244 380 244H182Q174 244 174 236Z" fill="var(--surface-bg)"/>
+  <use href="#envelope-front" fill="url(#envelope)"/>
+  <path d="M177 241 272 173Q281 166 290 173L385 241Q383 244 380 244H182Q179 244 177 241Z" fill="var(--surface-bg)"/>
+  <path d="M177 241 272 173Q281 166 290 173L385 241Q383 244 380 244H182Q179 244 177 241Z" fill="url(#envelope)"/>
+  <g class="reply">
+    <path d="M346 18H411Q423 18 423 30V59Q423 71 411 71H372L351 87V71H346Q334 71 334 59V30Q334 18 346 18Z" fill="var(--surface-bg)"/>
+    {[362,379,396].map(x=><circle cx={x} cy="45" r="4" fill="currentColor" stroke="none"/>)}
+  </g>
+  <use href="#spark" x="199" y="36" stroke="var(--accent-brand)"/>
+  <use href="#spark" x="427" y="163" stroke="var(--accent-product)"/>
+  <use href="#spark" x="140" y="216"/>
+</svg>
+<style>
+  .letter { width:100%; max-width:440px; color:var(--focus-ring); }
+  @media(prefers-reduced-motion:no-preference) {
+    .plane { transform-origin:85px 80px; animation:drift 6s ease-in-out infinite; }
+    .trace { animation:trace 6s ease-in-out infinite; }
+    .note { animation:unfold 6s ease-in-out infinite; }
+    .reply circle { animation:reply 3s ease-in-out infinite; }
+    .reply circle:nth-of-type(2) { animation-delay:.14s; }
+    .reply circle:nth-of-type(3) { animation-delay:.28s; }
+    @keyframes drift { 50% { translate:7px -7px; rotate:-4deg; } }
+    @keyframes trace { 0% { opacity:0; } 8%,34% { opacity:1; } 44%,100% { stroke-dashoffset:-103; opacity:0; } }
+    @keyframes unfold { 0%,25%,100% { translate:0 20px; } 50%,78% { translate:0 -6px; } }
+    @keyframes reply { 0%,58%,92%,100% { translate:0 0; opacity:.6; } 74% { translate:0 -6px; opacity:1; } }
+  }
+  @media(max-width:52rem) {
+    .flight { display:none; }
+    .letter { width:145%; margin-left:-45%; }
+  }
+</style>

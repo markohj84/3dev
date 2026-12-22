@@ -1,9 +1,14 @@
 ---
+import { ArrowUpRight } from '@lucide/astro';
+import DiagnosticRadar from './DiagnosticRadar.astro';
+import { diagnosticUrl } from '../lib/diagnostic';
+
 interface Props { editorial?: boolean; }
 const { editorial = false } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
 const links = [
   { href: '/web', label: 'Web' },
-  { href: '/casos', label: 'Proyectos' },
+  { href: '/#demos', label: 'Productos' },
   { href: '/capacidades', label: 'Capacidades' },
   { href: '/#proceso', label: 'Proceso' },
   { href: '/#por-que', label: 'Estudio' },
@@ -13,16 +18,22 @@ const links = [
   <nav class="navigation container" aria-label="Principal">
     <a href="/" class="logo" aria-label="3dev, inicio">3<span>/</span>dev</a>
     <div class="desktop-links">
-      {links.map(link => <a href={link.href} aria-current={Astro.url.pathname === link.href ? 'page' : undefined}>{link.label}</a>)}
+      {links.map(link => <a href={link.href} aria-current={currentPath === link.href ? 'page' : undefined}>{link.label}</a>)}
+      <a class="diagnostic" href={diagnosticUrl} data-diagnostic>
+        <DiagnosticRadar size={17} /> Diagnóstico IA
+      </a>
     </div>
-    <a href="/contacto" class="contact-link">Hablemos <span aria-hidden="true">↗</span></a>
+    <a href="/contacto" class="contact-link" data-write-us aria-haspopup="dialog" aria-controls="write-us">
+      Escríbenos <ArrowUpRight size={17} aria-hidden="true" />
+    </a>
     <button class="menu-trigger" type="button" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false" hidden>Menú <span aria-hidden="true">＋</span></button>
   </nav>
   <dialog id="mobile-menu" class="mobile-menu" aria-labelledby="menu-title">
     <div class="menu-top"><span id="menu-title">3/dev · navegación</span><form method="dialog"><button class="menu-close" aria-label="Cerrar menú" autofocus>Cerrar <span aria-hidden="true">×</span></button></form></div>
     <nav aria-label="Navegación móvil" class="mobile-links">
-      {links.map((link, index) => <a href={link.href}><span class="index" aria-hidden="true">0{index + 1}</span>{link.label}<span class="menu-arrow" aria-hidden="true">↗</span></a>)}
-      <a href="/contacto"><span class="index" aria-hidden="true">06</span>Hablemos<span class="menu-arrow" aria-hidden="true">↗</span></a>
+      {links.map((link, index) => <a href={link.href} aria-current={currentPath === link.href ? 'page' : undefined}><span class="index" aria-hidden="true">0{index + 1}</span>{link.label}<span class="menu-arrow" aria-hidden="true">↗</span></a>)}
+      <a class="diagnostic" href={diagnosticUrl} data-diagnostic><span class="index" aria-hidden="true">06</span>Diagnóstico IA<DiagnosticRadar size={22} class="menu-arrow" /></a>
+      <a href="/contacto"><span class="index" aria-hidden="true">07</span>Hablemos<span class="menu-arrow" aria-hidden="true">↗</span></a>
     </nav>
     <div class="menu-bottom"><span>Puebla, México</span><span>brand · product · ai</span></div>
   </dialog>
@@ -53,13 +64,32 @@ const links = [
   .site-header[data-compact="true"] .navigation { min-height: 72px; }
   .logo { font: 600 30px/1 var(--font-mono); letter-spacing: -0.08em; white-space: nowrap; }
   .logo span { color: var(--accent-default); }
-  .desktop-links { display: flex; align-items: center; gap: clamp(20px, 3vw, 40px); }
-  .desktop-links a { display: grid; place-items: center; position: relative; min-height: 44px; font-size: 13px; transition: color var(--m-fast) var(--ease-out); }
+  .desktop-links { display: flex; align-items: center; gap: clamp(12px, 2vw, 36px); }
+  .desktop-links a { display: grid; place-items: center; position: relative; min-height: 44px; padding-inline: var(--s-2); font-size: 14px; transition: color var(--m-fast) var(--ease-out); }
   .desktop-links a::after { content: ''; position: absolute; bottom: 8px; left: 0; right: 0; height: 1px; background: var(--accent-default); transform: scaleX(0); transform-origin: left; transition: transform var(--m-fast) var(--ease-out); }
   .desktop-links a:hover::after, .desktop-links a[aria-current]::after { transform: scaleX(1); }
-  .desktop-links a:hover,.contact-link:hover,.menu-trigger:hover,.menu-close:hover,.mobile-links a:hover { color: var(--accent-default); }
-  .contact-link { display: inline-flex; align-items: center; gap: var(--s-6); min-height: 44px; font: 500 12px var(--font-mono); transition: color var(--m-fast) var(--ease-out); }
-  .contact-link span { font-size: 20px; }
+  .desktop-links .diagnostic { display:flex; gap:var(--s-2); white-space:nowrap; }
+  .diagnostic { color:var(--accent-default); }
+  .desktop-links a:hover,.menu-trigger:hover,.menu-close:hover,.mobile-links a:hover { color: var(--accent-default); }
+  .contact-link {
+    display: inline-flex; align-items: center; gap: var(--s-3);
+    min-height: 44px; padding-inline: var(--s-4); border-radius: var(--r-sm);
+    background: var(--accent-default); color: var(--text-inverse);
+    font: 600 13px/1.3 var(--font-mono); white-space: nowrap;
+    transition: background-color var(--m-fast) var(--ease-out);
+  }
+  .contact-link:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent-default) 84%, var(--text-primary)); }
+  .contact-link:active { background: color-mix(in srgb, var(--accent-default) 90%, var(--surface-bg)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-link :global(svg) { transition: transform var(--m-fast) var(--ease-out); }
+    .contact-link:is(:hover, :focus-visible) :global(svg) { transform: translate(2px, -2px); }
+  }
+  @media (min-width:48rem) and (max-width:60rem) {
+    .desktop-links { gap:var(--s-2); }
+    .desktop-links a { padding-inline:var(--s-1); font-size:13px; }
+    .navigation { gap:var(--s-3); }
+    .contact-link { padding-inline:var(--s-3); gap:var(--s-2); }
+  }
   .menu-trigger, .menu-close { min-height: 44px; padding: var(--s-2); align-items: center; gap: var(--s-3); font: 500 12px var(--font-mono); transition: color var(--m-fast) var(--ease-out); }
   .menu-trigger { display: none; }
   .menu-trigger span, .menu-close span { font-size: 24px; }
@@ -69,17 +99,27 @@ const links = [
   .menu-top, .menu-bottom { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); font: 11px/1.5 var(--font-mono); }
   .menu-top { border-bottom: 1px solid var(--border-default); padding-bottom: var(--s-4); }
   .menu-close { display: inline-flex; }
-  .mobile-links { margin-block: auto; padding-block: var(--s-8); }
-  .mobile-links a { display: flex; align-items: center; gap: var(--s-4); padding-block: var(--s-4); font-size: clamp(24px, 7vw, 44px); letter-spacing: -0.04em; transition: color var(--m-fast) var(--ease-out); }
+  .mobile-links { display:grid; gap:var(--s-2); margin-block: auto; padding-block: var(--s-8); }
+  .mobile-links a { display: flex; align-items: center; gap: var(--s-4); padding-block: clamp(6px, 1.4dvh, var(--s-4)); font-size: clamp(24px, 7vw, 44px); letter-spacing: -0.04em; transition: color var(--m-fast) var(--ease-out); }
   .index { font: 11px var(--font-mono); color: var(--text-secondary); letter-spacing: 0; }
-  .menu-arrow { margin-left: auto; color: var(--accent-default); }
+  .mobile-links :global(.menu-arrow) { margin-left: auto; color: var(--accent-default); }
+  @media(max-height:43rem) {
+    .mobile-menu { padding:var(--s-4); }
+    .mobile-links { padding-block:var(--s-3); gap:0; }
+    .mobile-links a { min-height:44px; padding-block:var(--s-1); font-size:23px; }
+  }
   .menu-bottom { padding-top: var(--s-4); border-top: 1px solid var(--border-default); flex-wrap: wrap; }
   @media (max-width: 47.99rem) {
     .navigation { min-height: 72px; gap: var(--s-4); flex-wrap: wrap; padding-block: var(--s-3); }
     .logo { font-size: 26px; }
-    .contact-link { margin-left: auto; }
+    .contact-link { margin-left: auto; gap: var(--s-2); padding-inline: var(--s-3); }
     .desktop-links { order: 4; width: 100%; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
     [data-enhanced] .desktop-links { display: none; }
     [data-enhanced] .menu-trigger:not([hidden]) { display: inline-flex; }
+  }
+  @media (max-width: 23rem) {
+    .navigation { gap:var(--s-2); }
+    .contact-link { padding-inline:var(--s-2); }
+    .menu-trigger { gap:var(--s-1); padding-inline:0; }
   }
 </style>

@@ -1,0 +1,280 @@
+---
+interface Props { name: string; menu: {name:string; price:number}[] }
+const {name,menu} = Astro.props;
+// Ports sit midway down the 18-unit side walls. Both segments have a 2:1 slope.
+const ports = [[231,306],[351,325]];
+const wire = 'M' + ports[0].join(' ') + 'L310 345.5L' + ports[1].join(' ');
+// Centre every screen above the same slot, 10 units clear of the deck.
+function screen(width:number, height:number) {
+  return 'matrix(1 -.5 0 1 ' + (483-width/2) + ' ' + (306+width/4-height) + ')';
+}
+---
+<svg viewBox="0 0 640 432" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" focusable="false">
+  <defs>
+    <linearGradient id="demo-wall">
+      <stop class="steel"/><stop offset=".09" class="deep"/><stop offset=".46" class="deep"/>
+      <stop offset=".5" class="steel"/><stop offset=".55" class="deep"/><stop offset="1" class="steel"/>
+    </linearGradient>
+    <linearGradient id="demo-glass" x2=".85" y2="1">
+      <stop class="steel"/><stop offset=".66" class="deep"/><stop offset="1" class="dark"/>
+    </linearGradient>
+    <linearGradient id="demo-reflection" x2="1" y2=".35">
+      <stop stop-color="currentColor" stop-opacity=".35"/><stop offset=".65" stop-color="currentColor" stop-opacity=".05"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity=".18"/>
+    </linearGradient>
+    <linearGradient id="demo-screen" x1=".25" y1="0" x2=".75" y2="1">
+      <stop class="panel"/><stop offset=".75" class="dark"/><stop offset="1" class="deep"/>
+    </linearGradient>
+    <radialGradient id="demo-halo">
+      <stop stop-color="currentColor" stop-opacity=".46"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="demo-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <path pathLength="100" id="demo-plate" d="M-12 -63q12 -6 24 0l114 57q12 6 0 12L12 63q-12 6 -24 0L-126 6q-12 -6 0 -12Z"/>
+    <g id="demo-base">
+      <path fill="url(#demo-wall)" d="M-132 0v18q0 3 6 6L-12 81q12 6 24 0l114 -57q6 -3 6 -6V0" stroke-opacity=".6"/>
+      <use href="#demo-plate" fill="url(#demo-glass)" />
+      <use href="#demo-plate" stroke-width="5" opacity=".5" filter="url(#demo-glow)"/>
+      <use href="#demo-plate" transform="scale(.84)" stroke-opacity=".36"/>
+      <path d="M-124 16l112 56q12 6 24 0l112 -56" stroke-opacity=".65"/>
+      <path d="M-124 16l112 56q12 6 24 0l112 -56" stroke-width="5" filter="url(#demo-glow)" opacity=".5"/>
+      {[0,1,2].map(i=><circle cx={-38-8*i} cy={59-4*i} r="1.25" fill="currentColor"/>)}
+    </g>
+    <g id="demo-cloche" stroke-width="2.4">
+      <path d="M-36 14H36M-31 7a31 26 0 0 1 62 0ZM0 -19v-6m-6 0H6M-19 -2q3 -6 10 -8"/>
+    </g>
+    <path id="demo-wire" d={wire}/>
+    <g id="demo-calendar" fill="currentColor" stroke="none">
+      {Array.from({length:15},(_,i)=><rect x={i%5*32} y={Math.floor(i/5)*26} width="18" height="14" rx="2" opacity={i===7 ? 1 : .32}/>)}
+    </g>
+  </defs>
+
+  <use href="#demo-wire" stroke-width="6" opacity=".45" filter="url(#demo-glow)"/>
+  <use href="#demo-wire" stroke-width="2"/>
+  <use href="#demo-base" x="157" y="265"/>
+  <use href="#demo-base" x="483" y="316"/>
+  <g transform="matrix(1 -.5 1 .5 483 316)">
+    <ellipse rx="85" ry="56" fill="url(#demo-halo)" stroke="none" opacity=".55"/>
+    <rect x="-59" y="-7" width="118" height="14" rx="6" fill="var(--surface-bg)" stroke-opacity=".7"/>
+    <path d="M-53 0H53" stroke-width="3"/>
+  </g>
+  <g class="current">
+    <use class="rim" href="#demo-plate" x="157" y="265" stroke-dasharray="7 43"/>
+    <use class="rim" href="#demo-plate" x="483" y="316" stroke-dasharray="7 43"/>
+    <g class="comet">
+      <path class="tail" d={wire} pathLength="100" stroke-width="4" stroke-dasharray="20 120"/>
+      <g class="spark" stroke-dasharray="1 120">
+        <path d={wire} pathLength="100" stroke-width="18" filter="url(#demo-glow)"/>
+        <path d={wire} pathLength="100" stroke-width="9"/>
+        <path d={wire} pathLength="100" stroke-width="5" stroke="var(--text-primary)"/>
+      </g>
+    </g>
+  </g>
+  <g class="route" stroke-dasharray="12 120" stroke-dashoffset="15">
+    <path d={wire} pathLength="100" stroke-width="13" filter="url(#demo-glow)"/>
+    <path d={wire} pathLength="100" stroke-width="4" stroke="var(--text-primary)"/>
+  </g>
+  {ports.map(([x,y],i)=>
+    <g transform={'translate('+x+' '+y+')'}>
+      <circle r="3" fill="currentColor"/>
+      <g class:list={['arrival',{returning:i===0}]}>
+        <circle r="28" fill="url(#demo-halo)" stroke="none"/>
+        <circle r="12"/>
+        <circle r="4" fill="var(--text-primary)"/>
+      </g>
+    </g>)}
+  <g class="web scene">
+    <!-- Storefront. All façades share the 2:1 projection of the hero. -->
+    <g transform="translate(137 316)">
+      <path d="M0 0l-85 -42.5v-125L0 -125Z" fill="url(#demo-glass)" stroke-opacity=".76"/>
+      <g transform="matrix(1 .5 0 1 -85 -167.5)">
+        <rect x="11" y="33" width="63" height="77" fill="url(#demo-reflection)" stroke-opacity=".65"/>
+        <path d="M32 33v77M53 33v77M11 90H74M11 95H74"/>
+        <path d="M15 104l12 -6m10 6 12 -6m9 6 12 -6" stroke-opacity=".45"/>
+        <path d="M22 33v21m21 -21v21m21 -21v21"/>
+        {[22,43,64].map(x=><g transform={'translate('+x+' 55)'}>
+          <ellipse class="lamp" rx="16" ry="29" cy="9" fill="url(#demo-halo)" stroke="none"/><path fill="currentColor" d="M-6 2L0 -5L6 2Z"/>
+        </g>)}
+      </g>
+      <g transform="matrix(1 -.5 0 1 0 -125)">
+        <rect width="126" height="125" fill="url(#demo-glass)" />
+        <rect x="10" y="41" width="38" height="84" fill="url(#demo-reflection)"/>
+        <path d="M39 86v11M15 49h28v30H15Z"/>
+        <rect x="57" y="41" width="60" height="67" fill="url(#demo-reflection)"/>
+        <path d="M57 96h60M54 112h66"/>
+        <use href="#demo-cloche" transform="translate(87 81) scale(.55)"/>
+      </g>
+      <path d="M-91 -166v-12l132 -66 91 45.5v12L0 -120.5Z" fill="url(#demo-wall)"/>
+      <path d="M-91 -178l132 -66 91 45.5L0 -132.5Z" fill="url(#demo-glass)"/>
+      <path d="M-72 -178l113 -56.5 72 36L0 -142Z" fill="url(#demo-reflection)" stroke-opacity=".62"/>
+      <path d="M0 -132.5v12M-91 -166L0 -120.5l132 -66" filter="url(#demo-glow)" stroke-width="5"/>
+      <g transform="matrix(1 -.5 0 1 0 -116)">
+        <path d="M0 0l21 40h126L126 0Z" fill="url(#demo-glass)"/>
+        {Array.from({length:7},(_,i)=>
+          <g transform={'translate('+18*i+' 0)'} fill="currentColor">
+            <path d="M0 0h18l21 40H21Z" fill-opacity={i%2 ? .04 : .66}/>
+            <path d="M21 40v5a9 9 0 0 0 18 0v-5Z" fill-opacity={i%2 ? .2 : .84}/>
+          </g>)}
+      </g>
+    </g>
+    <!-- Browser preview -->
+    <g class="display" transform={screen(226,212)}>
+      <rect x="-9" y="-9" width="226" height="212" rx="8" fill="url(#demo-wall)" stroke-opacity=".75"/>
+      <rect width="226" height="212" rx="8" fill="url(#demo-screen)"/>
+      <path d="M0 30H226M65 14H166M196 11h15m-15 6h15" stroke-opacity=".5"/>
+      {[14,25,36].map(x=><circle cx={x} cy="15" r="2.8" fill="currentColor"/>)}
+      <g class="landing">
+        <ellipse cx="113" cy="94" rx="107" ry="67" fill="url(#demo-halo)" stroke="none"/>
+        <g transform="translate(113 97)">
+          {Array.from({length:11},(_,i)=><path transform={'rotate('+(i*18-90)+')'} d={i%2 ? 'M0 -49v-5' : 'M0 -49v-10'} opacity=".65"/>)}
+          <use href="#demo-cloche" transform="scale(1.18)"/>
+        </g>
+        <text x="113" y="151" class="title">{name}</text>
+        <path d="M91 177h44" stroke-width="3" opacity=".85"/>
+      </g>
+      <g class="menu">
+        <text class="title" x="113" y="73">La carta</text>
+        {menu.map((item,i)=><g transform={'translate(16 '+(112+i*49)+')'}>
+          <text class="left" y="3">{item.name}</text><text class="price" x="194" y="3">${item.price}</text>
+          <path d="M0 18h194" opacity=".4"/>
+        </g>)}
+      </g>
+      <g class="hours">
+        <circle cx="113" cy="99" r="40" fill="url(#demo-reflection)" stroke-width="2"/>
+        {Array.from({length:12},(_,i)=><path transform={'rotate('+i*30+' 113 99)'} d="M113 64v4"/>)}
+        <path d="M113 73v26l19 10" stroke-width="4"/>
+        <text class="title" x="113" y="182">13:00 – 21:00</text>
+      </g>
+    </g>
+  </g>
+  <g class="app scene">
+    <!-- Takeaway bag and ticket -->
+    <g transform="translate(144 311)">
+      <path d="M0 0l-76 -38 -8 -148L-5 -146.5Z" fill="url(#demo-glass)"/>
+      <path d="M-84 -186l111 -55.5 79 39.5L-5 -146.5Z" fill="url(#demo-wall)"/>
+      <path d="M-76 -38l32 -110 44 148M-84 -186l40 38 39 -1" stroke-opacity=".45"/>
+      <path d="M-35 -180v-28a26 26 0 0 1 52 0v6" stroke-width="5"/>
+      <g transform="matrix(1 -.5 0 1 -5 -146.5)">
+        <path d="M0 0h111l-4 149H5Z" fill="url(#demo-glass)"/>
+        <path d="M29 17v-34a26 26 0 0 1 52 0v34" stroke-width="5"/>
+        <path d="M3 9h105M6 139h100" stroke-opacity=".52"/>
+        {[29,81].map(cx=><circle cx={cx} cy="17" r="4" fill="currentColor"/>)}
+        <circle cx="55" cy="84" r="45" fill="url(#demo-halo)" stroke-opacity=".45"/>
+        <use href="#demo-cloche" transform="translate(55 87) scale(.85)"/>
+      </g>
+    </g>
+    <g class="ticket" transform="matrix(1 -.5 0 1 232 198)">
+      <path d="M0 0H88V89l-11 -6 -11 6 -11 -6 -11 6 -11 -6 -11 6 -11 -6 -11 6Z" fill="url(#demo-glass)"/>
+      <path d="M14 18h60m-60 13h38m-38 13h52m-52 16h60" stroke-width="3"/>
+    </g>
+    <g class="display" transform={screen(184,249)}>
+      <rect x="-10" y="-8" width="184" height="249" rx="14" fill="url(#demo-wall)" stroke-opacity=".6"/>
+      <rect width="184" height="249" rx="14" fill="url(#demo-screen)" stroke-width="2"/>
+      <path d="M75 13h34M75 236h34" stroke-width="4"/>
+      <text class="title" x="92" y="54">Tu pedido</text>
+      {menu.map((item,i)=><g transform={'translate(14 '+(91+i*49)+')'}>
+        <text class="left">{item.name.split(' ')[0]}</text>
+        <circle cx="139" cy="-6" r="15" fill="url(#demo-reflection)" stroke-opacity=".5"/>
+        <text class="count" data-quantity x="139" y="1">0</text>
+        <path d="M0 18h156" opacity=".42"/>
+      </g>)}
+      <rect x="14" y="176" width="156" height="41" rx="5" fill="url(#demo-reflection)"/>
+      <text class="left" x="25" y="203">Total</text>
+      <text class="price" data-sum x="159" y="203">$0</text>
+    </g>
+  </g>
+  <g class="ai scene">
+    <!-- Conversational agent -->
+    <g transform="translate(154 201)">
+      <ellipse cy="63" rx="88" ry="42" fill="url(#demo-halo)" stroke-opacity=".6"/>
+      <ellipse cy="63" rx="65" ry="31" stroke-opacity=".45"/>
+      <g class="bot">
+        <path d="M-55 -5l60 -30 44 22 -60 30Z" fill="url(#demo-glass)" stroke-opacity=".65"/>
+        <path d="M-81 -31v-68l89 -44.5 68 34v68L-13 3Z" fill="url(#demo-wall)" />
+        <path d="M-81 -99l89 -44.5 68 34L-13 -65Z" fill="url(#demo-glass)"/>
+        <path d="M-81 -99l68 34V3l-68 -34Z" fill="url(#demo-reflection)"/>
+        <path d="M-7 -102v-32" stroke-width="3"/>
+        <circle cx="-7" cy="-137" r="7" fill="currentColor"/>
+        <circle cx="-7" cy="-137" r="26" fill="url(#demo-halo)" stroke="none"/>
+        <g transform="matrix(1 -.5 0 1 -13 -65)">
+          <rect x="8" y="8" width="73" height="52" rx="8" fill="url(#demo-glass)"/>
+          <path class="eyes" d="M29 23v10m31 -10v10" stroke-width="7"/>
+          <path d="M34 43q10 10 21 0" stroke-width="3"/>
+        </g>
+        <path d="M-58 -56l20 10m-20 -1 20 10m-20 -1 20 10" stroke-width="2.5" opacity=".54"/>
+        <path d="M-55 -5l44 22 60 -30v41L-11 58l-44 -22Z" fill="url(#demo-glass)"/>
+        <path d="M-11 17v41m18 -37 24 -12" stroke-width="3"/>
+      </g>
+      <g transform="matrix(1 -.5 0 1 87 -67)">
+        <path d="M8 0h73q8 0 8 8v34q0 8 -8 8H28L9 65V50H8q-8 0 -8 -8V8q0 -8 8 -8Z" fill="url(#demo-glass)"/>
+        {[25,44,63].map((cx,i)=><circle class="typing" style={'animation-delay:'+i*.15+'s'} cx={cx} cy="25" r="4" fill="currentColor"/>)}
+      </g>
+    </g>
+    <g class="display" transform={screen(210,190)}>
+      <rect x="-9" y="-8" width="210" height="190" rx="8" fill="url(#demo-wall)" stroke-opacity=".7"/>
+      <rect width="210" height="190" rx="8" fill="url(#demo-screen)"/>
+      <path d="M0 58H210M30 9v-26M180 9v-26" stroke-width="3"/>
+      <text data-booking class="title" x="105" y="41">Agenda</text>
+      <use href="#demo-calendar" x="32" y="90" class="days"/>
+      <g class="check">
+        <circle cx="105" cy="124" r="43" fill="url(#demo-halo)"/>
+        <path d="M83 124l16 16 30 -32" stroke-width="6"/>
+      </g>
+    </g>
+  </g>
+</svg>
+<style>
+  svg { width:100%; display:block; overflow:visible; }
+  .deep { stop-color:color-mix(in srgb,var(--surface-bg) 86%,var(--accent-product)); }
+  .panel { stop-color:color-mix(in srgb,var(--surface-bg) 82%,currentColor); }
+  .dark { stop-color:var(--surface-bg); }
+  .steel { stop-color:color-mix(in srgb,var(--surface-bg) 68%,currentColor); }
+  text { font:500 18px var(--font-sans); stroke:none; fill:var(--text-primary); text-anchor:middle; }
+  .title { font-size:24px; font-weight:600; letter-spacing:-.025em; }
+  .count { font:600 20px var(--font-mono); fill:currentColor; }
+  .left { text-anchor:start; }
+  .price { text-anchor:end; font:600 18px var(--font-mono); fill:currentColor; }
+  .eyes { transform-box:fill-box; transform-origin:center; }
+  .scene,.menu,.hours,.check,.ticket { display:none; }
+  :global([data-active="web"]) .web,:global([data-active="app"]) .app,:global([data-active="ai"]) .ai,
+  :global([data-page="menu"]) .menu,:global([data-page="hours"]) .hours,
+  :global([data-filled]) .ticket,:global([data-booking-step="2"]) .check { display:inline; }
+  :global([data-page="menu"]) .landing,:global([data-page="hours"]) .landing,
+  :global([data-booking-step="2"]) .days { display:none; }
+  .current,.arrival { opacity:0; }
+  @media(prefers-reduced-motion:no-preference) {
+    /* Each two-way trip takes four seconds, with a flash at each port. */
+    :global(#demos[data-flow]) .current { opacity:1; }
+    :global(#demos[data-flow]) .spark { animation:transfer 2s linear infinite alternate; }
+    :global(#demos[data-flow]) .tail { animation:trail 4s linear infinite; }
+    :global(#demos[data-flow]) .arrival { animation:arrival 4s linear infinite; }
+    :global(#demos[data-flow]) .returning { animation-delay:-2s; }
+    :global(#demos[data-flow]) .rim { stroke-width:2.5; animation:orbit 8s linear infinite; }
+    :global(#demos[data-flow]) .display { animation:lift 4s ease-in-out infinite; }
+    :global(#demos[data-flow]) .lamp { animation:glimmer 2s ease-in-out infinite alternate; }
+    :global(#demos[data-flow]) .eyes { animation:blink 4s ease-in-out infinite; }
+    :global(#demos[data-flow]) .typing { animation:typing 2s ease-in-out infinite; }
+    @keyframes glimmer { from { opacity:.4; } to { opacity:1; } }
+    @keyframes blink { 0%,44%,51%,100% { scale:1 1; } 47% { scale:1 .12; } }
+    @keyframes typing { 0%,35%,100% { translate:0 0; } 17% { translate:0 -6px; } }
+    @keyframes transfer { from { stroke-dashoffset:.5; } to { stroke-dashoffset:-99.5; } }
+    @keyframes trail {
+      0%,100% { stroke-dashoffset:0; stroke-dasharray:0 120; }
+      10% { stroke-dashoffset:0; stroke-dasharray:20 120; }
+      40% { stroke-dashoffset:-60; stroke-dasharray:20 120; }
+      50% { stroke-dashoffset:-100; stroke-dasharray:0 120; }
+      60% { stroke-dashoffset:-80; stroke-dasharray:20 120; }
+      90% { stroke-dashoffset:-20; stroke-dasharray:20 120; }
+    }
+    @keyframes arrival {
+      0%,45%,68%,100% { opacity:0; scale:.35; }
+      50% { opacity:1; scale:.65; }
+      67% { opacity:0; scale:1.45; }
+    }
+    @keyframes orbit { to { stroke-dashoffset:-100; } }
+    @keyframes lift { 0%,100% { translate:0 0; } 50% { translate:0 -5px; } }
+    .scene,.landing,.menu,.hours,.check,.ticket { animation:surface var(--m-slow) var(--ease-out); }
+    :global([data-booking-step="1"]) .bot { animation:nod var(--m-slow) var(--ease-out); }
+    @keyframes surface { from { opacity:0; translate:0 14px; } }
+    @keyframes nod { 40% { translate:0 10px; } }
+  }
+</style>

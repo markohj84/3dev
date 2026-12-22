@@ -1,0 +1,85 @@
+---
+import { ArrowUpRight, X } from '@lucide/astro';
+import { diagnosticUrl } from '../lib/diagnostic';
+---
+<dialog id="diagnostic-dialog" aria-label="Diagnóstico de IA de 3dev">
+  <div class="bar">
+    <a href={diagnosticUrl} target="_blank" rel="noopener noreferrer">
+      Abrir en otra pestaña <ArrowUpRight size={16} aria-hidden="true" />
+    </a>
+    <form method="dialog">
+      <button aria-label="Cerrar diagnóstico" autofocus>Cerrar <X size={19} aria-hidden="true" /></button>
+    </form>
+  </div>
+  <div class="questionnaire">
+    <p role="status">Cargando el diagnóstico…</p>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#diagnostic-dialog');
+  if (dialog && typeof dialog.showModal === 'function') {
+    const panel = dialog.querySelector<HTMLElement>('.questionnaire')!;
+    const status = panel.querySelector('p')!;
+    const fallback = dialog.querySelector('a')!;
+
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-diagnostic]')) {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.setAttribute('aria-controls', dialog.id);
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        dialog.showModal();
+        // Keep the same form and its answers if the visitor closes and reopens it.
+        if (panel.querySelector('iframe')) return;
+        const frame = document.createElement('iframe');
+        frame.title = 'Cuestionario de diagnóstico de IA';
+        frame.src = fallback.href;
+        const timer = window.setTimeout(() => {
+          status.textContent = 'Si tarda en cargar, abre el diagnóstico en otra pestaña.';
+        }, 8000);
+        frame.addEventListener('load', () => {
+          window.clearTimeout(timer);
+          status.hidden = true;
+          frame.classList.add('ready');
+        }, { once:true });
+        panel.append(frame);
+      });
+    }
+
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+</script>
+
+<style>
+  dialog {
+    position:fixed; inset:0; margin:auto; padding:0; overflow:hidden;
+    width:min(600px, 100% - var(--s-8)); height:min(800px, 100dvh - var(--s-10));
+    max-height:none; max-width:none; border:1px solid var(--border-default); border-radius:var(--r-lg);
+    background:var(--surface-bg); color:var(--text-primary);
+  }
+  dialog[open] { display:grid; grid-template-rows:auto minmax(0, 1fr); }
+  dialog::backdrop { background:color-mix(in srgb, var(--surface-bg) 80%, transparent); }
+  .bar {
+    display:flex; align-items:center; justify-content:space-between; gap:var(--s-2);
+    padding:calc(var(--s-1) + env(safe-area-inset-top)) var(--s-4) var(--s-1);
+    border-bottom:1px solid var(--border-sub);
+  }
+  .bar :is(a,button) { display:flex; gap:var(--s-2); align-items:center; min-height:44px; font:500 12px var(--font-mono); }
+  .bar a { color:var(--text-secondary); }
+  .bar :is(a,button):hover { color:var(--accent-default); }
+  .bar :focus-visible { outline-offset:1px; }
+  .questionnaire { position:relative; min-height:0; overflow:hidden; }
+  .questionnaire p:not([hidden]) { position:absolute; inset:0; display:grid; place-items:center; padding:var(--s-6); text-align:center; color:var(--text-secondary); }
+  .questionnaire :global(iframe) { display:block; visibility:hidden; width:100%; height:100%; border:0; }
+  .questionnaire :global(iframe.ready) { visibility:visible; }
+  @media (max-width:40rem), (max-height:32rem) {
+    dialog { width:100%; height:100vh; height:100dvh; border:0; border-radius:0; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    dialog[open] { animation:open-diagnostic var(--m-fast) var(--ease-out); }
+    @keyframes open-diagnostic { from { opacity:0; translate:0 12px; } }
+  }
+</style>

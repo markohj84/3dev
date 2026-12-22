@@ -1,126 +1,273 @@
 ---
+import { quetzalWhatsApp } from '../lib/whatsapp';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import {timings} from '../lib/contact';
-import '../styles/editorial.css';
+import ContactLetter from '../components/ContactLetter.astro';
+import { ArrowUpRight, Mail, MessageCircle, PenTool, PanelsTopLeft, Smartphone, Bot, Send, Check, ChevronDown } from '@lucide/astro';
+import { timings } from '../lib/contact';
+
+const projects = [
+  { name: 'Marca', icon: PenTool },
+  { name: 'Web', icon: PanelsTopLeft },
+  { name: 'App', icon: Smartphone },
+  { name: 'IA', icon: Bot },
+];
+const details = [
+  { name: 'nombre', label: 'Tu nombre', autocomplete: 'name' },
+  { name: 'empresa', label: 'Empresa', autocomplete: 'organization' },
+  { name: 'email', label: 'Correo electrónico', autocomplete: 'email' },
+];
 ---
-<BaseLayout title="Hablemos — 3dev" description="Cuéntanos qué quieres construir. Habla con 3dev, estudio mexicano de diseño y tecnología."><div class="editorial-page">
- <section class="contact-layout container">
-  <div class="contact-intro"><p class="page-label">el siguiente paso / hablemos</p><h1>Empieza con<br />una buena<br /><span>conversación.</span></h1><p>No necesitas tener todas las respuestas. Cuéntanos qué quieres lograr y qué te está frenando.</p><a href="mailto:contacto@3dev.mx" class="editorial-link">contacto@3dev.mx <span aria-hidden="true">↗</span></a><div class="contact-location">Puebla, México<br />brand · product · ai</div></div>
-  <form class="contact-form" data-surface="paper" id="contact-form" method="post" action="/api/contact">
-   <div class="form-body" id="form-body">
-    <div class="form-head"><h2>¿Qué tienes en mente?</h2><p class="form-help">Toma dos minutos. <span class="req">*</span> obligatorio.</p></div>
-    <div class="form-row">
-     <div class="field"><label for="nombre">Tu nombre <span class="req">*</span></label><input id="nombre" name="nombre" autocomplete="name" maxlength="254" required aria-describedby="nombre-error" /><p class="field-error" id="nombre-error" hidden></p></div>
-     <div class="field"><label for="empresa">Empresa <span class="req">*</span></label><input id="empresa" name="empresa" autocomplete="organization" maxlength="254" required aria-describedby="empresa-error" /><p class="field-error" id="empresa-error" hidden></p></div>
+<BaseLayout title="Hablemos — 3dev" description="Cuéntanos qué quieres construir. Habla con 3dev, estudio mexicano de diseño y tecnología.">
+  <section class="contact-layout container" aria-labelledby="contact-title">
+    <div class="intro">
+      <h1 id="contact-title">Hablemos de<br/><span>tu proyecto.</span></h1>
+      <p>Cuéntanos tu idea, aunque aún estés definiendo los detalles. Te responderemos en menos de 24 horas hábiles.</p>
+      <div class="art"><ContactLetter /></div>
+      <div class="channels">
+        <a href="mailto:contacto@3dev.mx"><Mail size={18} aria-hidden="true"/>contacto@3dev.mx<ArrowUpRight size={16} aria-hidden="true"/></a>
+        <a href={quetzalWhatsApp} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden="true"/>WhatsApp<ArrowUpRight size={16} aria-hidden="true"/></a>
+      </div>
     </div>
-    <div class="form-row">
-     <div class="field"><label for="email">Correo electrónico <span class="req">*</span></label><input id="email" type="email" name="email" autocomplete="email" maxlength="254" required aria-describedby="email-error" /><p class="field-error" id="email-error" hidden></p></div>
-     <div class="field"><label for="presupuesto">Presupuesto <span class="opt">(opcional)</span></label><input id="presupuesto" name="presupuesto" maxlength="254" placeholder="Un rango aproximado" aria-describedby="presupuesto-error" /><p class="field-error" id="presupuesto-error" hidden></p></div>
-    </div>
-    <div class="form-row">
-     <div class="field"><label for="tipo_proyecto">¿Qué quieres construir? <span class="req">*</span></label><input id="tipo_proyecto" name="tipo_proyecto" maxlength="254" required placeholder="Una app, un rebrand, un agente de IA…" aria-describedby="tipo_proyecto-error" /><p class="field-error" id="tipo_proyecto-error" hidden></p></div>
-     <div class="field"><label for="timing">¿Cuándo empezarías? <span class="req">*</span></label><select id="timing" name="timing" required aria-describedby="timing-error"><option value="" disabled selected>Selecciona una opción</option>{timings.map(timing=><option>{timing}</option>)}</select><p class="field-error" id="timing-error" hidden></p></div>
-    </div>
-    <div class="field"><label for="descripcion">Cuéntanos sobre el proyecto <span class="req">*</span></label><textarea id="descripcion" name="descripcion" rows="4" maxlength="6000" required placeholder="Qué quieres lograr, para quién y qué necesitas resolver." aria-describedby="descripcion-error"></textarea><p class="field-error" id="descripcion-error" hidden></p></div>
-    <button class="send-button" type="submit"><span data-label>Enviar proyecto</span> <span aria-hidden="true">↗</span></button><p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-   </div>
-   <div class="form-sent" id="form-sent" tabindex="-1" hidden>
-    <span class="sent-mark" aria-hidden="true">✓</span>
-    <h2>Mensaje enviado.</h2>
-    <p>Gracias por contarnos, <strong id="sent-name">—</strong>. Ya está en la bandeja de 3dev y te respondemos en menos de 24 horas hábiles, con una propuesta de siguiente paso.</p>
-    <p class="sent-note">Si es urgente, escríbenos directo a <a href="mailto:contacto@3dev.mx">contacto@3dev.mx</a>.</p>
-    <button class="sent-again" type="button" id="send-again">Enviar otro proyecto</button>
-   </div>
-  </form>
- </section>
-</div></BaseLayout>
+
+    <form class="contact-form" data-surface="paper" id="contact-form" method="post" action="/api/contact" aria-labelledby="project-label">
+      <div id="form-body">
+        <div class="field">
+          <h2><label for="tipo_proyecto" id="project-label">¿Qué quieres construir?</label></h2>
+          <div class="choices" role="group" aria-label="Tipos de proyecto que puedes combinar" hidden>
+            {projects.map(({name, icon: Icon}) => (
+              <button type="button" aria-pressed="false" data-choice={name}>
+                <Icon size={18} aria-hidden="true" class="category"/>
+                <Check size={18} aria-hidden="true" class="selected"/>
+                {name}
+              </button>
+            ))}
+          </div>
+          <input id="tipo_proyecto" name="tipo_proyecto" maxlength="254" required placeholder="Ej. Una tienda en línea" aria-describedby="tipo_proyecto-error" />
+          <p class="field-error" id="tipo_proyecto-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="descripcion">Cuéntanos sobre el proyecto</label>
+          <textarea id="descripcion" name="descripcion" rows="3" maxlength="6000" required placeholder="¿Qué quieres lograr y para quién?" aria-describedby="descripcion-error"></textarea>
+          <p class="field-error" id="descripcion-error" hidden></p>
+        </div>
+        <div class="fields">
+          {details.map(({name,label,autocomplete}) => (
+            <div class:list={['field', {wide:name === 'email'}]}>
+              <label for={name}>{label}</label>
+              <input id={name} name={name} type={name === 'email' ? 'email' : 'text'} autocomplete={autocomplete} maxlength="254" required aria-describedby={name+'-error'} />
+              <p class="field-error" id={name+'-error'} hidden></p>
+            </div>
+          ))}
+          <div class="field">
+            <label for="timing">¿Cuándo empezarías?</label>
+            <div class="select">
+              <select id="timing" name="timing" required aria-describedby="timing-error">
+                <option value="" disabled selected>Elige una opción</option>
+                {timings.map(timing => <option>{timing}</option>)}
+              </select>
+              <ChevronDown size={17} aria-hidden="true"/>
+            </div>
+            <p class="field-error" id="timing-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="presupuesto">Presupuesto <span>(opcional)</span></label>
+            <input id="presupuesto" name="presupuesto" maxlength="254" placeholder="Rango aproximado" aria-describedby="presupuesto-error" />
+            <p class="field-error" id="presupuesto-error" hidden></p>
+          </div>
+        </div>
+        <button class="send-button" type="submit"><span data-label>Enviar proyecto</span><Send size={18} aria-hidden="true"/></button>
+        <p class="form-status" id="form-status" role="status"></p>
+      </div>
+      <div class="form-sent" id="form-sent" tabindex="-1" hidden>
+        <span class="sent-mark" aria-hidden="true"><Check size={26}/></span>
+        <h2>¡Gracias, <span id="sent-name"></span>!</h2>
+        <p>Recibimos tu mensaje. Te escribiremos en menos de 24 horas hábiles para definir el siguiente paso.</p>
+        <button type="button" id="send-again">Enviar otro proyecto</button>
+      </div>
+    </form>
+  </section>
+</BaseLayout>
 <script>
- import {validateContact} from '../lib/contact';
- const form=document.querySelector<HTMLFormElement>('#contact-form');
- const body=document.querySelector<HTMLElement>('#form-body');
- const sent=document.querySelector<HTMLElement>('#form-sent');
- const sentName=document.querySelector<HTMLElement>('#sent-name');
- const status=document.querySelector<HTMLElement>('#form-status');
- const button=form?.querySelector<HTMLButtonElement>('button[type=submit]');
- const label=button?.querySelector<HTMLElement>('[data-label]');
- if(form && body && sent && sentName && status && button && label){
-  form.noValidate=true;
-  const setStatus=(message:string,state:''|'error'|'sending'='')=>{status.textContent=message;status.dataset.state=state;};
-  const showErrors=(errors:Record<string,string>)=>{
-   form.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>('input,select,textarea').forEach(field=>{
-    const message=errors[field.name];const target=document.getElementById(`${field.name}-error`);
-    field.setAttribute('aria-invalid',message?'true':'false');
-    if(target){target.textContent=message||'';target.hidden=!message;}
-   });
-   form.querySelector<HTMLElement>('[aria-invalid=true]')?.focus();
-  };
-  document.querySelector('#send-again')?.addEventListener('click',()=>{
-   sent.hidden=true;body.hidden=false;setStatus('');
-   form.querySelector<HTMLInputElement>('#nombre')?.focus();
-  });
-  form.addEventListener('submit',async event=>{
-   event.preventDefault();
-   if(button.disabled)return;
-   const data=new FormData(form);const {values,errors}=validateContact(data);showErrors(errors);
-   if(Object.keys(errors).length){setStatus('Revisa los campos señalados.','error');return;}
-   button.disabled=true;form.setAttribute('aria-busy','true');label.textContent='Enviando…';setStatus('Enviando tu proyecto…','sending');
-   try{
-    const response=await fetch('/api/contact',{method:'POST',body:data,headers:{Accept:'application/json'}});
-    const result=await response.json();
-    if(!response.ok){showErrors(result.errors||{});setStatus(result.error||'No pudimos enviarlo. Escríbenos a contacto@3dev.mx.','error');}
-    else{
-     sentName.textContent=values.nombre.split(' ')[0]||values.nombre;
-     form.reset();showErrors({});setStatus('');
-     body.hidden=true;sent.hidden=false;sent.focus();
+  import { validateContact } from '../lib/contact';
+
+  const form = document.querySelector<HTMLFormElement>('#contact-form')!;
+  const body = document.getElementById('form-body')!;
+  const sent = document.getElementById('form-sent')!;
+  const status = document.getElementById('form-status')!;
+  const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const label = button.querySelector<HTMLElement>('[data-label]')!;
+  const project = form.querySelector<HTMLInputElement>('#tipo_proyecto')!;
+  const choices = form.querySelectorAll<HTMLButtonElement>('[data-choice]');
+  const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input,select,textarea');
+
+  const selected = () => project.value.split(',').map(part => part.trim()).filter(Boolean);
+  function syncChoices() {
+    const parts = selected();
+    for (const choice of choices) {
+      choice.setAttribute('aria-pressed', String(parts.includes(choice.dataset.choice!)));
     }
-   }catch{setStatus('No hay conexión. Tu mensaje sigue aquí; puedes intentarlo de nuevo.','error');}
-   finally{button.disabled=false;form.removeAttribute('aria-busy');label.textContent='Enviar proyecto';}
+  }
+  for (const choice of choices) {
+    choice.addEventListener('click', () => {
+      const name = choice.dataset.choice!;
+      const parts = selected();
+      const next = parts.includes(name) ? parts.filter(part => part !== name) : [...parts, name];
+      project.value = next.join(', ');
+      project.dispatchEvent(new Event('input', { bubbles:true }));
+    });
+  }
+  form.querySelector<HTMLElement>('.choices')!.hidden = false;
+  project.placeholder = 'Elige o escribe tu idea';
+  project.addEventListener('input', syncChoices);
+  window.addEventListener('pageshow', syncChoices);
+
+  function setError(field: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, message = '') {
+    const target = document.getElementById(field.name + '-error')!;
+    field.setAttribute('aria-invalid', String(Boolean(message)));
+    target.textContent = message;
+    target.hidden = !message;
+  }
+  function showErrors(errors: Record<string, string>) {
+    for (const field of fields) setError(field, errors[field.name]);
+    form.querySelector<HTMLElement>('[aria-invalid=true]')?.focus();
+  }
+  for (const field of fields) {
+    field.addEventListener('input', () => {
+      if (field.getAttribute('aria-invalid') === 'true') {
+        const { errors } = validateContact(new FormData(form));
+        setError(field, errors[field.name]);
+        if (!Object.keys(errors).length) status.textContent = '';
+      }
+    });
+  }
+
+  document.getElementById('send-again')!.addEventListener('click', () => {
+    sent.hidden = true;
+    body.hidden = false;
+    project.focus();
   });
- }
+
+  form.noValidate = true;
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (button.disabled) return;
+    const data = new FormData(form);
+    const { values, errors } = validateContact(data);
+    showErrors(errors);
+    if (Object.keys(errors).length) {
+      status.textContent = 'Revisa los campos señalados.';
+      return;
+    }
+    button.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    label.textContent = 'Enviando…';
+    status.textContent = '';
+    try {
+      const response = await fetch(form.action, { method: 'POST', body: data, headers: { Accept:'application/json' } });
+      const result = await response.json();
+      if (!response.ok) {
+        showErrors(result.errors || {});
+        status.textContent = result.error || 'No pudimos enviarlo. Escríbenos a contacto@3dev.mx.';
+        return;
+      }
+      document.getElementById('sent-name')!.textContent = values.nombre.split(' ')[0];
+      form.reset();
+      syncChoices();
+      body.hidden = true;
+      sent.hidden = false;
+      sent.focus();
+    } catch {
+      status.textContent = 'No pudimos conectar. Conservamos tu mensaje aquí para que puedas volver a intentarlo.';
+    } finally {
+      button.disabled = false;
+      form.removeAttribute('aria-busy');
+      label.textContent = 'Enviar proyecto';
+    }
+  });
 </script>
 <style>
- .contact-layout {display:grid;grid-template-columns:1fr 1fr;gap:var(--s-16);padding-block:var(--section-space);align-items:start;}
- .contact-intro {position:sticky;top:128px;align-self:start;}
- .contact-intro h1 {font-size:clamp(40px,5.3vw,72px);line-height:1.05;font-weight:500;letter-spacing:-0.055em;}
- .contact-intro h1 span {color:var(--accent-default);}
- .contact-intro>p:not(.page-label) {font-size:17px;line-height:1.7;color:var(--text-secondary);max-width:34ch;margin-block:var(--s-8);}
- .contact-location {font:11px/1.7 var(--font-mono);color:var(--text-secondary);margin-top:var(--s-12);}
- .contact-form {background:var(--surface-bg);color:var(--text-primary);padding:clamp(20px,2.4vw,32px);border-radius:var(--r-sm);}
- .form-head {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s-2);border-bottom:1px solid var(--border-sub);padding-bottom:var(--s-3);margin-bottom:var(--s-5);}
- .contact-form h2 {font-size:24px;letter-spacing:-0.03em;line-height:1.1;}
- .form-help {font:10px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);}
- .form-row {display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4);}
- .field {margin-bottom:var(--s-4);min-width:0;}
- label {display:block;font:11px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-primary);margin-bottom:var(--s-2);}
- .req {color:var(--accent-default);}
- .opt {text-transform:none;letter-spacing:0;color:var(--text-secondary);}
- input,select,textarea {width:100%;min-height:46px;padding:0 var(--s-3);border:1px solid color-mix(in srgb,var(--text-primary) 55%,transparent);background:transparent;color:var(--text-primary);border-radius:var(--r-sm);font:15px/1.5 var(--font-sans);transition:border-color var(--m-fast),box-shadow var(--m-fast);}
- input:hover,select:hover,textarea:hover {border-color:var(--text-primary);}
- input:focus,select:focus,textarea:focus {outline:none;border-color:var(--accent-default);box-shadow:0 0 0 3px color-mix(in oklab,var(--accent-default) 16%,transparent);}
- select {appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentcolor 50%),linear-gradient(135deg,currentcolor 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:var(--s-8);}
- textarea {resize:vertical;padding:var(--s-3);min-height:104px;}
- ::placeholder {color:var(--text-secondary);opacity:1;}
- .field-error {font:11px/1.5 var(--font-mono);color:var(--accent-brand);margin-top:var(--s-2);}
- [aria-invalid=true] {border-color:var(--accent-brand);box-shadow:0 0 0 3px color-mix(in oklab,var(--accent-brand) 14%,transparent);}
- .send-button {width:100%;margin-top:var(--s-2);background:var(--text-primary);color:var(--text-inverse);display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:0 var(--s-4);font:11px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;border-radius:var(--r-xs);transition:background var(--m-fast),color var(--m-fast);}
- .send-button:hover:not(:disabled) {background:var(--accent-default);color:var(--text-on-brand);}
- .send-button:disabled {opacity:.6;cursor:wait;}
- .send-button:focus-visible {outline-color:var(--focus-ring);}
- .form-status {font:12px/1.5 var(--font-mono);}
- .form-status:not(:empty) {margin-top:var(--s-4);padding-left:var(--s-3);border-left:2px solid var(--border-strong);}
- .form-status[data-state=error] {color:var(--accent-brand);border-left-color:var(--accent-brand);}
- .form-sent {padding-block:var(--s-4) var(--s-2);}
- .form-sent:focus {outline:none;}
- .sent-mark {display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-full);background:var(--accent-default);color:var(--text-on-brand);font-size:18px;margin-bottom:var(--s-5);}
- .form-sent h2 {margin-bottom:var(--s-3);}
- .form-sent p {font-size:15px;line-height:1.65;color:var(--text-secondary);max-width:44ch;}
- .form-sent strong {color:var(--text-primary);font-weight:500;}
- .sent-note {font:11px/1.7 var(--font-mono);margin-top:var(--s-4);}
- .sent-note a {color:var(--accent-default);text-decoration:underline;text-underline-offset:3px;}
- .sent-again {margin-top:var(--s-6);font:11px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;min-height:44px;padding:0 var(--s-5);border:1px solid var(--border-strong);border-radius:var(--r-xs);transition:border-color var(--m-fast),color var(--m-fast);}
- .sent-again:hover {border-color:var(--accent-default);color:var(--accent-default);}
- @media(prefers-reduced-motion:no-preference){.form-sent:not([hidden]) {animation:sent-in var(--m-base) var(--ease-out) both;}}
- @keyframes sent-in {from {opacity:0;transform:translateY(8px);} to {opacity:1;transform:none;}}
- @media(max-width:63.99rem){.contact-layout {gap:var(--s-8);}.form-row {grid-template-columns:1fr;gap:0;}}
- @media(max-width:47.99rem){.contact-layout {grid-template-columns:1fr;padding-block:var(--s-12);gap:var(--s-10);}.contact-intro {position:static;}.contact-intro h1 {font-size:clamp(40px,10vw,60px);}.contact-location {margin-top:var(--s-8);}.contact-form {padding:var(--s-5);}.contact-form h2 {font-size:22px;}}
+  .contact-layout {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(470px,1.35fr);
+    gap:clamp(36px,6vw,96px); align-items:start;
+    padding-block:clamp(40px,4.7vw,72px) var(--section-space);
+  }
+  .intro { padding-top:var(--s-4); }
+  h1 { font:var(--type-title); letter-spacing:-.055em; }
+  h1 span { color:var(--accent-default); }
+  .intro p { margin-top:var(--s-5); color:var(--text-secondary); max-width:39ch; font-size:clamp(16px,1.35vw,18px); line-height:1.55; }
+  .art { margin-block:var(--s-8); }
+  .channels { display:flex; flex-wrap:wrap; gap:0 var(--s-6); }
+  .channels a { display:inline-flex; align-items:center; gap:var(--s-2); min-height:46px; font:500 13px var(--font-mono); }
+  .channels a:hover, .channels svg { color:var(--accent-default); }
+  .contact-form { min-width:0; color:var(--text-primary); background:var(--surface-bg); padding:clamp(24px,2.8vw,40px); border-radius:var(--r-lg); }
+  h2 { font:var(--type-subhead); letter-spacing:-.04em; overflow-wrap:anywhere; }
+  .choices:not([hidden]) { display:grid; grid-template-columns:repeat(4,1fr); gap:var(--s-2); margin-block:var(--s-4) var(--s-3); }
+  .choices button, .send-button, #send-again {
+    display:flex; align-items:center; justify-content:center; gap:var(--s-2);
+    min-height:46px; border:1px solid var(--border-default); border-radius:var(--r-sm); font:500 15px/1.4 var(--font-sans);
+  }
+  .choices button[aria-pressed=false] :global(.selected), .choices button[aria-pressed=true] :global(.category) { display:none; }
+  .choices button:hover, #send-again:hover { color:var(--accent-default); border-color:var(--accent-default); }
+  .choices button[aria-pressed=true] { background:var(--accent-default); color:var(--text-inverse); border-color:var(--accent-default); }
+  .fields { display:grid; grid-template-columns:1fr 1fr; gap:0 var(--s-4); }
+  .wide { grid-column:1 / -1; }
+  .field { min-width:0; margin-bottom:var(--s-4); }
+  .field > label { display:block; font:500 15px/1.4 var(--font-sans); letter-spacing:-.01em; margin-bottom:var(--s-2); }
+  label span { font-size:14px; color:var(--text-secondary); }
+  input, select, textarea {
+    width:100%; display:block; padding:0 var(--s-3); min-height:46px;
+    background:color-mix(in srgb,var(--text-inverse) 60%,transparent); border:1px solid var(--border-strong); border-radius:var(--r-sm);
+    color:var(--text-primary); font:400 16px/1.45 var(--font-sans);
+    scroll-margin-top:calc(var(--nav-height) + var(--s-12));
+  }
+  .choices[hidden] + input { margin-top:var(--s-3); }
+  .select { position:relative; }
+  .select svg { position:absolute; right:var(--s-3); top:50%; translate:0 -50%; pointer-events:none; }
+  select { appearance:none; padding-right:var(--s-8); cursor:pointer; }
+  select:invalid, ::placeholder { color:var(--text-secondary); opacity:1; }
+  option { color:var(--text-primary); }
+  textarea { resize:vertical; padding-block:var(--s-3); }
+  :is(input,select,textarea):hover { border-color:var(--accent-default); }
+  [aria-invalid=true] { border-color:var(--accent-brand); }
+  :is(input,select,textarea):focus { outline:2px solid var(--focus-ring); outline-offset:1px; }
+  .field-error, .form-status:not(:empty) { color:var(--accent-brand); margin-top:var(--s-2); font-size:14px; line-height:1.4; }
+  .send-button, #send-again { font:500 13px/1.4 var(--font-mono); padding:var(--s-3) var(--s-5); }
+  .send-button { width:100%; justify-content:space-between; min-height:52px; margin-top:var(--s-2); background:var(--text-primary); color:var(--text-inverse); }
+  .send-button:hover:not(:disabled) { color:var(--text-on-brand); background:var(--surface-brand); }
+  .send-button:disabled { cursor:wait; opacity:.7; }
+  .sent-mark { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:var(--surface-brand); color:var(--text-on-brand); margin-bottom:var(--s-5); }
+  .form-sent p { max-width:42ch; color:var(--text-secondary); margin-block:var(--s-3) var(--s-6); }
+  @media(prefers-reduced-motion:no-preference) {
+    button, a, input, select, textarea { transition:color var(--m-fast), background-color var(--m-fast), border-color var(--m-fast); }
+    .send-button svg, .channels a svg:last-child { transition:transform var(--m-fast) var(--ease-out); }
+    .send-button:hover svg, .channels a:hover svg:last-child { transform:translate(2px,-2px); }
+    .form-sent:not([hidden]) { animation:arrive var(--m-base) var(--ease-out) both; }
+    @keyframes arrive { from { opacity:0; transform:translateY(8px); } }
+  }
+  @media(min-width:52.01rem) and (min-height:760px) {
+    .intro { position:sticky; top:calc(var(--nav-height) + var(--s-6)); }
+  }
+  @media(max-width:52rem) {
+    .contact-layout { grid-template-columns:minmax(0,1fr); gap:var(--s-5); max-width:680px; padding-block:var(--s-8) var(--s-10); }
+    .intro { display:grid; grid-template-columns:minmax(0,1fr) 32%; align-items:center; padding:0; }
+    .intro p, .channels { grid-column:1/-1; }
+    .intro p { margin-block:var(--s-3) var(--s-2); max-width:50ch; }
+    .art { grid-area:1/2; margin:0; }
+    .channels { justify-content:space-between; gap:0 var(--s-3); }
+    .channels a { font-size:12px; gap:var(--s-1); }
+    .channels a svg:last-child { display:none; }
+  }
+  @media(max-width:34rem) {
+    .contact-form { padding:var(--s-6) var(--container-px) var(--s-8); margin-inline:calc(-1 * var(--container-px)); border-radius:0; }
+    .contact-layout { padding-bottom:0; padding-top:var(--s-6); gap:var(--s-3); }
+    .fields { grid-template-columns:1fr; }
+    .choices button { font-size:14px; gap:var(--s-1); }
+    .choices svg { width:16px; }
+  }
+  @media(max-width:23rem) {
+    h1 { font-size:9.3vw; }
+    .channels a { font-size:11px; }
+    .choices:not([hidden]) { gap:var(--s-1); }
+    .choices button { font-size:13px; }
+  }
 </style>
